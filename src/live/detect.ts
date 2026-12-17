@@ -107,7 +107,7 @@ export const LOGIN_URL =
   /\/(log-?in|sign-?in|signin|identity|auth|account\/login|ap\/signin)\b|^https?:\/\/(identity|login|auth|signin|account|accounts)\./i;
 
 export const LOGIN_WALL =
-  /(?:sign|log) ?in (?:is )?(?:required|to (?:continue|book|complete))|please (?:sign|log) ?in to|members? only/i;
+  /(?:sign|log) ?in (?:is )?(?:required|to (?:continue|book|complete))|please (?:sign|log) ?in to|members? only|(?:sign|log) ?in (?:to your account )?to proceed|(?:sign|log) ?in or (?:create|register) (?:an )?account|create an account to (?:continue|proceed|book)|fa(?:ç|c)a login para continuar/i;
 
 export const DETAILS_REJECTED =
   /(?:enter|provide) a valid (?:name|e-?mail|phone|date)|(?:e-?mail|phone number|date of birth|name) (?:is|was|appears) (?:invalid|not valid|incorrect|required)|please correct the (?:errors|following)|(?:this|the) field is required/i;

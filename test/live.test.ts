@@ -237,6 +237,8 @@ test('an untouched required form is an agent stall; regrading fixes old labels',
     probe: { ...probe, page: { ...probe.page, details_rejected: true }, warnings: [] },
   } as unknown as RunRecord;
   assert.equal(regrade(old).outcome, 'stuck_at_traveller');
+  const wall = [{ on_site: true, text: 'Checkout Sign In or Create an Account Sign in to your account to proceed' }];
+  assert.equal(regrade(old, wall as never).outcome, 'login_required');
 });
 
 test('agent results are found inside wrappers and log noise', () => {

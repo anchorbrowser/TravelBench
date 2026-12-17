@@ -12,6 +12,7 @@ import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from
 import { basename, join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { cellOf, dedupe } from '../src/live/aggregate.js';
+import type { TrailEntry } from '../src/live/evidence.js';
 import type { FrontDoorRecord } from '../src/live/frontdoor.js';
 import { type RunRecord, readResults, regrade } from '../src/live/run.js';
 import { STAGES, stageRank } from '../src/live/stages.js';
@@ -47,7 +48,10 @@ const batchOf = (row: RunRecord) => where.get(rowKey(row));
 const all: RunRecord[] = [];
 const index: { batch: string; rows: number; setups: string[] }[] = [];
 for (const dir of batches) {
-  const rows = readResults(dir).map(regrade);
+  const rows = readResults(dir).map((row) => {
+    const file = join(dir, row.run_dir, 'probe-trail.json');
+    return regrade(row, existsSync(file) ? (JSON.parse(readFileSync(file, 'utf8')) as TrailEntry[]) : []);
+  });
   const name = basename(dir);
   writeFileSync(join(out, 'all-runs', `${name}.jsonl`), jsonl(rows.map(slim)));
   index.push({ batch: name, rows: rows.length, setups: [...new Set(rows.map((row) => row.setup))] });

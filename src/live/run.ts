@@ -2,6 +2,8 @@ import { appendFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileS
 import { join, relative } from 'node:path';
 import { type AgentResult, type AgentRun, type AgentSpec, runAgent } from './agents.js';
 import { type BrowserHandle, type BrowserOptions, downloadRecording, openBrowser, setupName } from './browser.js';
+import { LOGIN_WALL } from './detect.js';
+import type { TrailEntry } from './evidence.js';
 import { classifyObserved, formatOutcome, harnessError, type TotalCheck, type Verdict } from './outcomes.js';
 import { BROWSER_UNRESPONSIVE, Probe, type ProbeResult } from './probe.js';
 import type { Stage } from './stages.js';
@@ -99,9 +101,16 @@ function failedAttempt(detail: string, error: unknown): Attempt {
  * Grades a recorded run again from its saved evidence with the current rules, so a grading fix applies to runs
  * that finished before it. Harness errors stay as they are: there is nothing to regrade.
  */
-export function regrade(record: RunRecord): RunRecord {
+export function regrade(record: RunRecord, trail: TrailEntry[] = []): RunRecord {
   if (!record.probe || record.outcome === 'harness_error') return record;
   const { claim } = record;
+  // The run-time flags came from the rules of that day. The last on-site page text in the trail lets a later rule,
+  // such as a wider sign-in pattern, see the page the run ended on.
+  const last = trail.filter((entry) => entry.on_site).at(-1);
+  const probe =
+    last && !record.probe.page.login && LOGIN_WALL.test(last.text)
+      ? { ...record.probe, page: { ...record.probe.page, login: true } }
+      : record.probe;
   const agent: AgentResult | null = claim.status
     ? {
         status: claim.status as AgentResult['status'],
@@ -110,17 +119,13 @@ export function regrade(record: RunRecord): RunRecord {
         failure: { code: claim.failure_code ?? undefined },
       }
     : null;
-  const verdict = classifyObserved({
-    probe: record.probe,
-    agent,
-    stopAt: record.stop_at,
-    timedOut: record.outcome === 'timeout',
-  });
+  const verdict = classifyObserved({ probe, agent, stopAt: record.stop_at, timedOut: record.outcome === 'timeout' });
   const outcome = formatOutcome(verdict.outcome);
   if (outcome === record.outcome) return record;
   const label = verdict.outcome.label;
   return {
     ...record,
+    probe,
     outcome,
     outcome_detail: `${verdict.detail} (regraded from ${record.outcome})`,
     pass: label === 'pass',
