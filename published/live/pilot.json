@@ -1,0 +1,55 @@
+{
+  "observed": "2026-12-17",
+  "departure": "2027-01-26",
+  "method": "Interactive Playwright pilot; one guest, one way, economy. Not a model or browser ranking.",
+  "routes": [
+    {
+      "key": "google",
+      "name": "Google Flights",
+      "browser": "Chrome 157.0.8103.50",
+      "from": "SFO",
+      "to": "SEA",
+      "stage": "Flight details",
+      "outcome": "Selection error",
+      "note": "The nonstop filter returned 16 options. United UA 2279 showed US$60 with no carry-on or checked bag included. Selecting the flight produced “Oops, something went wrong.” No provider was opened.",
+      "quote": { "flight": "UA 2279", "currency": "USD", "amount": 6000, "nonstop": true, "durationMinutes": 131, "checkedBagsIncluded": 0, "carryOnIncluded": 0 },
+      "screens": ["form", "results", "detail", "final"]
+    },
+    {
+      "key": "jetblue",
+      "name": "JetBlue",
+      "browser": "Chromium 160.0.8195.19",
+      "from": "JFK",
+      "to": "FLL",
+      "stage": "Search submitted",
+      "outcome": "Verification required",
+      "note": "The carrier presented a CAPTCHA after search. The recent fare displayed by the calendar was not a confirmed offer. The challenge image is masked.",
+      "quote": null,
+      "screens": ["form", "final"]
+    },
+    {
+      "key": "southwest",
+      "name": "Southwest",
+      "browser": "Chromium 160.0.8195.19",
+      "from": "LAX",
+      "to": "LAS",
+      "stage": "Search submitted",
+      "outcome": "Search error",
+      "note": "The booking page retained the airports and date but said it could not process the request. The sale price in the banner was unrelated to the requested flight.",
+      "quote": null,
+      "screens": ["form", "final"]
+    },
+    {
+      "key": "easyjet",
+      "name": "easyJet",
+      "browser": "Chromium 160.0.8195.19",
+      "from": "LGW",
+      "to": "AMS",
+      "stage": "Search submitted",
+      "outcome": "Search error",
+      "note": "The Pick Flights page showed an error before the itinerary list loaded. The support reference is masked. A calendar price alone does not qualify.",
+      "quote": null,
+      "screens": ["form", "final"]
+    }
+  ]
+}
