@@ -6,7 +6,7 @@ import { LOGIN_WALL } from './detect.js';
 import type { TrailEntry } from './evidence.js';
 import { parseTotals } from './money.js';
 import { classifyObserved, formatOutcome, harnessError, type TotalCheck, type Verdict } from './outcomes.js';
-import { BROWSER_UNRESPONSIVE, Probe, type ProbeResult } from './probe.js';
+import { BROWSER_UNRESPONSIVE, PAGE_SKIPPED, Probe, type ProbeResult } from './probe.js';
 import type { Stage } from './stages.js';
 import { buildAgentTask, compilePatterns, dateTokens, departureDate, type LiveTask, loadTraveller } from './tasks.js';
 import { describeError, nowIso, pool, redactDeep, secretsInUrl, sleep, withoutQuery } from './util.js';
@@ -126,7 +126,10 @@ export function regrade(record: RunRecord, trail: TrailEntry[] = []): RunRecord 
         failure: { code: claim.failure_code ?? undefined },
       }
     : null;
-  const verdict = classifyObserved({ probe, agent, stopAt: record.stop_at, timedOut: record.outcome === 'timeout' });
+  const verdict = blindVerdict(
+    classifyObserved({ probe, agent, stopAt: record.stop_at, timedOut: record.outcome === 'timeout' }),
+    probe
+  );
   const outcome = formatOutcome(verdict.outcome);
   if (outcome === record.outcome) return record;
   const label = verdict.outcome.label;
@@ -140,6 +143,17 @@ export function regrade(record: RunRecord, trail: TrailEntry[] = []): RunRecord 
     false_completion: label === 'false_completion',
     total_check: verdict.total_check,
   };
+}
+
+/**
+ * When the probe skipped checks because a page did not answer, a claim beyond what it saw cannot be called false:
+ * the probe may simply have missed the page. Such a run is not graded.
+ */
+export function blindVerdict(verdict: Verdict, probe: ProbeResult): Verdict {
+  const unread = probe.warnings.includes(PAGE_SKIPPED);
+  return unread && verdict.outcome.label === 'false_completion' && verdict.detail.startsWith('claimed ')
+    ? harnessError(`the probe could not read some pages, so the claim could not be checked (${verdict.detail})`)
+    : verdict;
 }
 
 export function frozenVerdict(verdict: Verdict, frozen: boolean): Verdict {
@@ -219,7 +233,7 @@ async function observe(options: RunOptions, runId: string, runDir: string, date:
     });
     const frozen =
       attempt.probe.warnings.includes(BROWSER_UNRESPONSIVE) || run.result?.failure?.code === 'browser_unresponsive';
-    attempt.verdict = frozenVerdict(verdict, frozen);
+    attempt.verdict = frozenVerdict(blindVerdict(verdict, attempt.probe), frozen);
   } catch (error) {
     attempt.errors.push(describeError(error));
   } finally {

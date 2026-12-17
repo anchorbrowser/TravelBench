@@ -5,7 +5,8 @@ import { withCountry } from '../src/live/browser.js';
 import { Evidence, type EvidenceConfig } from '../src/live/evidence.js';
 import { parseTotal, parseTotals } from '../src/live/money.js';
 import { classifyObserved, formatOutcome } from '../src/live/outcomes.js';
-import { type RunRecord, regrade } from '../src/live/run.js';
+import { PAGE_SKIPPED } from '../src/live/probe.js';
+import { blindVerdict, type RunRecord, regrade } from '../src/live/run.js';
 import type { PageSnapshot, RawField } from '../src/live/snapshot.js';
 import { compilePatterns, dateTokens, departureDate, type LiveTask, liveTaskSchema } from '../src/live/tasks.js';
 
@@ -250,6 +251,20 @@ test('an untouched required form is an agent stall; regrading fixes old labels',
   assert.equal(regrade(old).outcome, 'stuck_at_traveller');
   const wall = [{ on_site: true, text: 'Checkout Sign In or Create an Account Sign in to your account to proceed' }];
   assert.equal(regrade(old, wall as never).outcome, 'login_required');
+});
+
+test('a claim beyond a probe that could not read the page is not graded', () => {
+  const evidence = new Evidence(config);
+  evidence.observePage(1, page('https://www.alaskaair.com/search/results', RESULTS_TEXT));
+  const probe = { ...evidence.result(), warnings: [PAGE_SKIPPED] };
+  const verdict = classifyObserved({
+    probe,
+    agent: parseAgentResult('{"status":"completed","claimed_stage":"payment"}'),
+    stopAt: 'payment',
+    timedOut: false,
+  });
+  assert.equal(formatOutcome(verdict.outcome), 'false_completion');
+  assert.equal(formatOutcome(blindVerdict(verdict, probe).outcome), 'harness_error');
 });
 
 test('agent results are found inside wrappers and log noise', () => {

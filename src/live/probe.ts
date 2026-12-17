@@ -16,8 +16,10 @@ export type ProbeResult = EvidenceResult & { warnings: string[] };
 export type ProbeConfig = EvidenceConfig & { cdpUrl: string; outputDir: string; pollIntervalMs?: number };
 
 const BODY_LIMIT = 8_000;
-const SNAPSHOT_TIMEOUT_MS = 10_000;
+// Heavy checkout pages on remote sessions can take well over 10 s to read in full.
+const SNAPSHOT_TIMEOUT_MS = 20_000;
 const STOP_TIMEOUT_MS = 45_000;
+export const PAGE_SKIPPED = 'a page did not answer in time and was skipped for one check';
 export const BROWSER_UNRESPONSIVE = 'the browser stopped answering before the run ended';
 const isWebPage = (page: Page) => !page.isClosed() && /^https?:/i.test(page.url());
 
@@ -175,7 +177,7 @@ export class Probe {
   private async checkPage(page: Page) {
     const snapshot = await Promise.race([snapshotPage(page), sleep(SNAPSHOT_TIMEOUT_MS).then(() => null)]);
     if (snapshot) this.evidence.observePage(this.pageId(page), snapshot);
-    else this.warn('a page did not answer in time and was skipped for one check');
+    else this.warn(PAGE_SKIPPED);
   }
 
   private async capture(latch: StageLatch, pageId: number | null) {
