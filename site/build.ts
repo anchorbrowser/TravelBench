@@ -5,7 +5,7 @@ import { z } from 'zod';
 import { claimSchema, extrasSchema, fareIssue, grade, lowestFare, type Result, stages } from '../src/grader.js';
 import { writeReport } from '../src/report.js';
 import { scenarios, tripSchema } from '../src/tasks.js';
-import { writePilot } from './pilot.js';
+import { writeLiveSite } from './live.js';
 
 const root = join(import.meta.dirname, '..');
 const source = join(root, 'published');
@@ -72,7 +72,7 @@ assert.equal(ids.size, runs.length, 'Duplicate run ID');
 
 // Never copy the working tree or a local results directory into the public build.
 await rm(dist, { recursive: true, force: true });
-await writePilot(source, dist);
+const live = writeLiveSite(dist);
 for (const run of runs) {
   const path = join('runs', run.runId);
   const png = await readFile(join(source, path, 'final.png'));
@@ -84,4 +84,6 @@ for (const run of runs) {
 await writeFile(join(out, 'manifest.json'), JSON.stringify(manifest, null, 2));
 await writeFile(join(out, 'results.jsonl'), `${runs.map((run) => JSON.stringify(run)).join('\n')}\n`);
 await writeReport(out, runs, manifest.startedAt);
-console.log(`TravelBench: live pilot → dist/index.html · ${runs.length} simulation runs → dist/simulation/index.html`);
+console.log(
+  `TravelBench: live results ${JSON.stringify(live)} → dist/index.html · ${runs.length} simulation runs → dist/simulation/index.html`
+);

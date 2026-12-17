@@ -1,0 +1,9 @@
+{
+  "first_name": "Alex",
+  "last_name": "Taylor",
+  "email": "alex.taylor@example.com",
+  "phone": "+12125550142",
+  "date_of_birth": "1990-04-12",
+  "gender": "female",
+  "address": { "line1": "350 Fifth Avenue", "city": "New York", "state": "NY", "postal_code": "10118", "country": "US" }
+}

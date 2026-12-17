@@ -1,0 +1,19 @@
+{
+  "id": "jetblue.com",
+  "site": "jetblue.com",
+  "name": "JetBlue",
+  "kind": "airline",
+  "region": "us",
+  "start_url": "https://www.jetblue.com/",
+  "trip": {
+    "from": "JFK",
+    "to": "FLL",
+    "from_city": "New York",
+    "to_city": "Fort Lauderdale",
+    "days_ahead": 42,
+    "weekday": "tue"
+  },
+  "currency": "USD",
+  "stop_at": "payment",
+  "status": "draft"
+}

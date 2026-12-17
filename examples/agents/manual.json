@@ -1,0 +1,5 @@
+{
+  "name": "manual",
+  "adapter": "manual",
+  "notes": "You drive a visible browser window yourself. Use with --headed on the local backend."
+}

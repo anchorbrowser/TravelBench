@@ -1,0 +1,19 @@
+{
+  "id": "easyjet.com",
+  "site": "easyjet.com",
+  "name": "easyJet",
+  "kind": "airline",
+  "region": "uk",
+  "start_url": "https://www.easyjet.com/en/",
+  "trip": {
+    "from": "LGW",
+    "to": "AMS",
+    "from_city": "London",
+    "to_city": "Amsterdam",
+    "days_ahead": 42,
+    "weekday": "tue"
+  },
+  "currency": "GBP",
+  "stop_at": "payment",
+  "status": "draft"
+}

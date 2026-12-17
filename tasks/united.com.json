@@ -1,0 +1,19 @@
+{
+  "id": "united.com",
+  "site": "united.com",
+  "name": "United Airlines",
+  "kind": "airline",
+  "region": "us",
+  "start_url": "https://www.united.com/en/us",
+  "trip": {
+    "from": "SFO",
+    "to": "LAX",
+    "from_city": "San Francisco",
+    "to_city": "Los Angeles",
+    "days_ahead": 42,
+    "weekday": "tue"
+  },
+  "currency": "USD",
+  "stop_at": "payment",
+  "status": "draft"
+}

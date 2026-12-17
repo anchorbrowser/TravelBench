@@ -1,7 +1,7 @@
 {
   "name": "anchor-travelbench",
   "version": "0.1.0",
-  "description": "A browser benchmark for flight shopping and traveller handoff, stopping before booking.",
+  "description": "A benchmark for travel agents on real airline sites, graded from the browser and stopped at payment, plus a flight simulator.",
   "private": true,
   "type": "module",
   "repository": "https://github.com/anchorbrowser/TravelBench",
@@ -11,14 +11,15 @@
   },
   "scripts": {
     "bench": "tsx src/cli.ts",
-    "bench:flight": "tsx src/cli.ts",
     "validate": "tsx src/cli.ts validate",
     "selftest": "tsx src/cli.ts selftest",
-    "test": "pnpm selftest",
+    "test": "tsx --test test/*.test.ts",
     "typecheck": "tsc --noEmit",
-    "lint": "biome check src examples site",
+    "lint": "biome check src examples site scripts test",
     "build": "tsx site/build.ts",
-    "site": "pnpm run build"
+    "site": "pnpm run build",
+    "publish:live": "tsx scripts/publish.ts",
+    "readme:results": "tsx scripts/readme-results.ts"
   },
   "dependencies": {
     "playwright": "1.66.0",
@@ -29,5 +30,6 @@
     "@types/node": "24.19.5",
     "tsx": "4.23.16",
     "typescript": "7.0.2"
-  }
+  },
+  "license": "Apache-2.0"
 }

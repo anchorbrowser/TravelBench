@@ -1,0 +1,22 @@
+{
+  "id": "latamairlines.com",
+  "site": "latamairlines.com",
+  "name": "LATAM",
+  "kind": "airline",
+  "region": "br",
+  "domains": [
+    "latam.com"
+  ],
+  "start_url": "https://www.latamairlines.com/br/pt",
+  "trip": {
+    "from": "GRU",
+    "to": "GIG",
+    "from_city": "São Paulo",
+    "to_city": "Rio de Janeiro",
+    "days_ahead": 42,
+    "weekday": "tue"
+  },
+  "currency": "BRL",
+  "stop_at": "payment",
+  "status": "draft"
+}

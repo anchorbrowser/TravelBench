@@ -1,0 +1,6 @@
+{
+  "name": "reference-agent",
+  "adapter": "command",
+  "command": "node_modules/.bin/tsx examples/flight-agent.ts",
+  "notes": "The bundled tool-use loop. Reads TRAVELBENCH_MODEL (default gpt-6.3-astra) and OPENAI_API_KEY, or ANTHROPIC_API_KEY for a claude-* model."
+}

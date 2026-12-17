@@ -121,7 +121,7 @@ export async function writeReport(out: string, runs: Result[], snapshotDate?: st
     <title>Anchor TravelBench · Simulation results</title><style>${style}</style></head>
     <body><header><nav><a class="brand" href="#top">${plane} Anchor TravelBench</a>
     <div class="links"><a href="#agents">Agents</a><a href="#routes">Routes</a><a href="#method">Method</a>
-      ${snapshotDate ? '<a href="../index.html">Live pilot</a>' : ''}</div>
+      ${snapshotDate ? '<a href="../index.html">Live results</a>' : ''}</div>
     <a class="download" href="results.jsonl" download>Raw runs ↓</a></nav></header>
     <main id="top"><section class="hero"><div>
       <h1>Can an agent pick the right flight?</h1>

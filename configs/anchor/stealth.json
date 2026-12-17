@@ -1,0 +1,9 @@
+{
+  "session": {
+    "proxy": { "active": true, "type": "anchor_proxy", "country_code": "auto" }
+  },
+  "browser": {
+    "extra_stealth": { "active": true },
+    "captcha_solver": { "active": true }
+  }
+}
