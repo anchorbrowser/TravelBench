@@ -4,6 +4,7 @@ import { type AgentResult, type AgentRun, type AgentSpec, runAgent } from './age
 import { type BrowserHandle, type BrowserOptions, downloadRecording, openBrowser, setupName } from './browser.js';
 import { LOGIN_WALL } from './detect.js';
 import type { TrailEntry } from './evidence.js';
+import { parseTotals } from './money.js';
 import { classifyObserved, formatOutcome, harnessError, type TotalCheck, type Verdict } from './outcomes.js';
 import { BROWSER_UNRESPONSIVE, Probe, type ProbeResult } from './probe.js';
 import type { Stage } from './stages.js';
@@ -107,10 +108,16 @@ export function regrade(record: RunRecord, trail: TrailEntry[] = []): RunRecord 
   // The run-time flags came from the rules of that day. The last on-site page text in the trail lets a later rule,
   // such as a wider sign-in pattern, see the page the run ended on.
   const last = trail.filter((entry) => entry.on_site).at(-1);
-  const probe =
-    last && !record.probe.page.login && LOGIN_WALL.test(last.text)
-      ? { ...record.probe, page: { ...record.probe.page, login: true } }
-      : record.probe;
+  const login = record.probe.page.login || Boolean(last && LOGIN_WALL.test(last.text));
+  // Totals on the payment pages of the trail, read with today's parser.
+  const paymentTotals = trail
+    .filter((entry) => entry.on_site && entry.payment)
+    .flatMap((entry) => parseTotals(entry.text).map((total) => total.amount));
+  const probe = {
+    ...record.probe,
+    page: { ...record.probe.page, login },
+    payment_totals: [...new Set([...record.probe.payment_totals, ...paymentTotals])],
+  };
   const agent: AgentResult | null = claim.status
     ? {
         status: claim.status as AgentResult['status'],

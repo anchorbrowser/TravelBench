@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { parseAgentResult } from '../src/live/agents.js';
 import { withCountry } from '../src/live/browser.js';
 import { Evidence, type EvidenceConfig } from '../src/live/evidence.js';
-import { parseTotal } from '../src/live/money.js';
+import { parseTotal, parseTotals } from '../src/live/money.js';
 import { classifyObserved, formatOutcome } from '../src/live/outcomes.js';
 import { type RunRecord, regrade } from '../src/live/run.js';
 import type { PageSnapshot, RawField } from '../src/live/snapshot.js';
@@ -226,6 +226,10 @@ test('trip totals are read in US, UK and Brazilian formats', () => {
   assert.deepEqual(parseTotal('Fare $59.00 Taxes $10.00 Trip total $69.00'), { amount: 69, currency: 'USD' });
   assert.deepEqual(parseTotal('Total to pay £1,204.50'), { amount: 1204.5, currency: 'GBP' });
   assert.deepEqual(parseTotal('Valor total R$ 1.234,56'), { amount: 1234.56, currency: 'BRL' });
+  const southwest =
+    'Total 48.40 Dollars $ 48.40 You pay today*: $48.40 Credit on your statement*: -$400.00 Total after statement credit: -$351.60';
+  assert.deepEqual(parseTotal(southwest), { amount: 48.4, currency: 'USD' });
+  assert.ok(parseTotals(southwest).every((total) => total.amount === 48.4));
 });
 
 test('an untouched required form is an agent stall; regrading fixes old labels', () => {

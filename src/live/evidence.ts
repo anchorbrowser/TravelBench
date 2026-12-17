@@ -13,7 +13,7 @@ import {
   NOT_FOUND,
   THIN_PAGE,
 } from './detect.js';
-import { CLOCK, type Money, PRICE, parseTotal } from './money.js';
+import { CLOCK, type Money, PRICE, parseTotal, parseTotals } from './money.js';
 import { classifyCardField, guardedUrlPattern, isTokenizeRequest, matchProviderByFrameUrl } from './providers.js';
 import type { PageSnapshot, RawField } from './snapshot.js';
 import { furthest, STAGES, type Stage } from './stages.js';
@@ -277,9 +277,9 @@ export class Evidence {
     if (site && this.latched.has('traveller')) this.observeBooked(flags.url, text);
     if (site && this.latched.has('results')) {
       const total = parseTotal(text);
-      if (total) {
-        this.pageTotal = total;
-        if (paymentShown || this.latched.has('details')) this.paymentTotals.add(total.amount);
+      if (total) this.pageTotal = total;
+      if (paymentShown || this.latched.has('details')) {
+        for (const each of parseTotals(text)) this.paymentTotals.add(each.amount);
       }
     }
     this.applyRules({
