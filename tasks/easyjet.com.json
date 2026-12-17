@@ -19,5 +19,5 @@
   "sign_in": {
     "identity_env": "TRAVELBENCH_EASYJET_IDENTITY"
   },
-  "notes": "easyJet has no guest checkout: payment needs an account. With TRAVELBENCH_EASYJET_IDENTITY set to an Anchor identity ID, cloud runs start signed in; without it the run stops at the sign-in wall."
+  "notes": "easyJet has no guest checkout: payment needs an account. On 17 December 2026 we tried to create a test account inside an Anchor session. Anchor's CAPTCHA solver did not clear the sign-up page's reCAPTCHA on the cloud setup (about eight minutes of image challenges), and on Mac the open challenge blocked the form, so no account was made and every run stops at the sign-in wall. With an account, set TRAVELBENCH_EASYJET_IDENTITY to an Anchor identity ID and cloud runs start signed in."
 }

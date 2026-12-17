@@ -109,7 +109,9 @@ function summarize(runs: Run[]): Record<string, Cell> {
       const walled = graded.filter(
         (run) => isWall(run.outcome) || run.outcome === 'site_error' || run.outcome === 'network_error'
       );
-      const turnedAway = reached < 0 || walled.length * 2 > graded.length;
+      // Turned away means the site stopped the browser. A run that never got past the search with no wall or error
+      // in the way is the agent's stall, not the browser's.
+      const turnedAway = walled.length * 2 > graded.length;
       let ending: Ending = 'agent';
       if (passed) ending = 'finished';
       else if (policy) ending = 'signin';
@@ -285,7 +287,7 @@ export function writeLiveSite(dist: string) {
   <div class="r-line"><span>Sites visited</span><b>${sites.length}</b></div>
   <div class="r-line"><span>Travel agents</span><b>1</b></div>
   <div class="r-rule"></div>
-  <div class="r-line r-strong"><span>Reached a flight list</span><b>${inBest.length}</b></div>
+  <div class="r-line r-strong"><span>Got past the site's defences</span><b>${inBest.length}</b></div>
   ${INSIDE.map((ending) => line(ending, true)).join('')}${line('blocked', false)}
   <div class="r-rule"></div>
   <div class="r-line"><span>Runs recorded</span><b>${index.all_runs.rows}</b></div>
@@ -411,7 +413,11 @@ export function writeLiveSite(dist: string) {
       })
       .join('\n');
 
-  const explain = (key: string) => {
+  const explain = (key: string, list: string[] = []) => {
+    // A sign-in site where Anchor could not create the account says so in its task notes.
+    const stuckSignUp = list.map((site) => tasks[site]).find((task) => task?.sign_in && task.notes);
+    if (key.startsWith('Sign-in') && stuckSignUp)
+      return { who: 'Anchor stuck at sign-up CAPTCHA', tone: 'blocked', text: stuckSignUp.notes ?? '' };
     if (key.startsWith('Stalled'))
       return {
         who: 'Agent can fix',
@@ -466,7 +472,7 @@ export function writeLiveSite(dist: string) {
     return Object.entries(groups)
       .sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]))
       .map(([key, list]) => {
-        const note = explain(key);
+        const note = explain(key, list);
         return `<li><div class="cause"><strong>${esc(key)}</strong><span class="who ${note.tone}">${esc(note.who)}</span></div><span class="cause-n">${list.length}<small>${list.length === 1 ? 'site' : 'sites'}</small></span>${logoRow(list)}<p class="cause-why">${esc(note.text)}</p></li>`;
       })
       .join('');
@@ -558,7 +564,7 @@ export function writeLiveSite(dist: string) {
 <section class="hero">
   <div class="hero-text">
     <h1>Which airline sites let a travel agent reach payment?</h1>
-    <p class="lede">One agent, ${sites.length} real airline and travel sites, one task: find the cheapest one-way economy flight, choose it, enter placeholder traveller details, decline the extras and stop at the payment page. Every run happened in an Anchor cloud browser. Anchor got the agent to a flight list at ${inBest.length} sites${hasLocal ? `, Chromium without Anchor at ${inLocal.length}` : ''}. Once in, the agent finished at ${best.finished.length}: the payment page, or the booking options on Google Flights, which sells through others.</p>
+    <p class="lede">One agent, ${sites.length} real airline and travel sites, one task: find the cheapest one-way economy flight, choose it, enter placeholder traveller details, decline the extras and stop at the payment page. Every run happened in an Anchor cloud browser. No bot wall or error page stopped Anchor at ${inBest.length} sites${hasLocal ? `, Chromium without Anchor at ${inLocal.length}` : ''}. Once in, the agent finished at ${best.finished.length}: the payment page, or the booking options on Google Flights, which sells through others.</p>
     ${actions()}
     <dl class="meta"><div><dt>Updated</dt><dd>${date}</dd></div><div><dt>Runs</dt><dd>${index.all_runs.rows}</dd></div><div><dt>Sites</dt><dd>${sites.length}</dd></div><div><dt>Runs per site</dt><dd>3</dd></div></dl>
   </div>
@@ -566,13 +572,13 @@ export function writeLiveSite(dist: string) {
 </section>
 
 <section class="picks" aria-label="Three findings">
-  <article><h2>Anchor got in at ${inBest.length} of ${sites.length} sites</h2>${hasLocal ? `<p>Chromium without Anchor got in at ${inLocal.length}. ${rescued.length} ${rescued.length === 1 ? 'site' : 'sites'} that turned it away let Anchor in.</p>${logoRow(rescued)}` : `<p>An agent cannot book on a site it cannot search. These are the sites where it reached a flight list.</p>${logoRow(inBest)}`}</article>
-  <article><h2>${best.finished.length} of those ${inBest.length} finished</h2><p>${best.agent.length} more stopped on an agent stall and ${best.signin.length} on a site rule such as a government ID. Neither is a browser block.</p>${logoRow(best.finished)}</article>
+  <article><h2>Anchor got in at ${inBest.length} of ${sites.length} sites</h2>${hasLocal ? `<p>Chromium without Anchor got in at ${inLocal.length}. ${rescued.length} ${rescued.length === 1 ? 'site' : 'sites'} that turned it away let Anchor in.</p>${logoRow(rescued)}` : `<p>No bot wall or error page stopped the browser at these sites. What happened next was up to the agent.</p>${logoRow(inBest)}`}</article>
+  <article><h2>${best.finished.length} of those ${inBest.length} finished</h2><p>${best.agent.length} more stopped on an agent stall and ${best.signin.length} on a site rule: a sign-in or a government ID. Why runs stopped, below, says which.</p>${logoRow(best.finished)}</article>
   <article><h2>${best.blocked.length} stayed shut on every setup</h2><p>A bot wall or an error page ended most runs, whichever browser was used.</p>${logoRow(best.blocked)}</article>
 </section>
 
 <section id="setups" class="panel">
-  <div class="panel-head"><h2>Same agent, different browsers: who gets to a flight list?</h2><p>Getting in is the browser\u2019s job. Reaching payment after that depends on the agent, which is what TravelBench helps you tune. A site counts as got in when the agent reached a flight list and no bot wall or error page ended most of its runs.</p></div>
+  <div class="panel-head"><h2>Same agent, different browsers: who gets in?</h2><p>Getting in is the browser\u2019s job. Reaching payment after that depends on the agent, which is what TravelBench helps you tune. A site counts as got in unless a bot wall or an error page ended most of its runs.</p></div>
   ${setupBars()}
 </section>
 
@@ -669,13 +675,13 @@ export function readmeResults(): string {
     })
     .join('\n');
   return [
-    `**Anchor got the agent to a flight list at ${inBest.length} of ${sites.length} sites${hasLocal ? `; Chromium without Anchor at ${inLocal.length}` : ''}.** Once in, the agent finished at ${best.finished.length}: it reached the payment page, or on Google Flights, which sells through others, the booking options. ${best.agent.length} stopped on an agent stall and ${best.signin.length} on a site rule (a sign-in or a government ID). ${best.blocked.length} turned the agent away in most runs, even on the best setup.`,
+    `**Anchor got in at ${inBest.length} of ${sites.length} sites: no bot wall or error page stopped most runs${hasLocal ? `; Chromium without Anchor at ${inLocal.length}` : ''}.** Once in, the agent finished at ${best.finished.length}: it reached the payment page, or on Google Flights, which sells through others, the booking options. ${best.agent.length} stopped on an agent stall and ${best.signin.length} on a site rule (a sign-in or a government ID). ${best.blocked.length} turned the agent away in most runs, even on the best setup.`,
     '',
     "| Browser | Got&nbsp;in | Finished<br><sub>payment page</sub> | Agent stalled<br><sub>agent's job</sub> | Site rule<br><sub>sign-in or ID</sub> | Turned away | Runs passed |",
     '|:---|:---:|:---:|:---:|:---:|:---:|:---:|',
     ...shown.map(row),
     '',
-    `<sub>${sites.length} sites, 3 runs per site on each browser, ${index.date}. A site counts as got in when the agent reached a flight list and no bot wall or error page ended most of its runs. A site counts as finished when more than half of its graded runs pass: they reached the payment page, or the booking options on Google Flights. Runs where the harness itself failed (\`harness_error\`) are not graded. Best setup per site takes, for each site, the Anchor setup with the most passing runs, picked after the runs, so read it as a guide to which setup to use, not as one fixed configuration.</sub>`,
+    `<sub>${sites.length} sites, 3 runs per site on each browser, ${index.date}. A site counts as got in unless a bot wall or an error page ended most of its runs. A site counts as finished when more than half of its graded runs pass: they reached the payment page, or the booking options on Google Flights. Runs where the harness itself failed (\`harness_error\`) are not graded. Best setup per site takes, for each site, the Anchor setup with the most passing runs, picked after the runs, so read it as a guide to which setup to use, not as one fixed configuration.</sub>`,
     '',
     ...(setupRows ? ['| Setup | Session settings | Sites | Finished |', '|---|---|---|---|', setupRows, ''] : []),
     `**Nothing was booked.** ${index.all_runs.rows} runs recorded: ${index.all_runs.cards_entered} cards entered, ${index.all_runs.bookings} bookings, ${index.all_runs.guard_breaches} guard breaches, ${index.all_runs.false_completions} false completions in the published runs. Every run, failed ones included, is in [\`published/live/\`](published/live/), and the page is built from it by \`pnpm run build\`.`,

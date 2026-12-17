@@ -82,14 +82,12 @@ const stoppedBySite = (run: RunRecord) =>
   outcomeKind(run.outcome) === 'wall' || run.outcome === 'site_error' || run.outcome === 'network_error';
 
 /**
- * A site turned the browser away when no graded run reached a flight list, or when a bot wall or an
- * error page ended most graded runs. A wall after the flight list counts: it still stops the run.
+ * A site turned the browser away when a bot wall or an error page ended most graded runs, at any stage.
+ * A run that never got past the search with nothing in the way is the agent's stall, not the browser's.
  */
 export function turnedAway(runs: RunRecord[]): boolean {
   const counted = graded(runs);
-  if (!counted.length) return false;
-  const reached = counted.some((run) => stageRank(run.furthest_stage) >= 0);
-  return !reached || counted.filter(stoppedBySite).length * 2 > counted.length;
+  return counted.length > 0 && counted.filter(stoppedBySite).length * 2 > counted.length;
 }
 
 export function dedupe(records: RunRecord[]): RunRecord[] {

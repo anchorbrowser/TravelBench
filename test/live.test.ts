@@ -303,7 +303,12 @@ test('a bot wall after the flight list still turns the site away', () => {
   ];
   assert.equal(turnedAway(stalls), false);
   assert.equal(cellOf(stalls).walls, 0);
-  assert.equal(turnedAway([run(1, 'stuck_at_start', null), run(2, 'network_error', null)]), true);
+  assert.equal(
+    turnedAway([run(1, 'network_error', null), run(2, 'network_error', null), run(3, 'stuck_at_start', null)]),
+    true
+  );
+  // Never past the search, nothing in the way: the agent's stall.
+  assert.equal(turnedAway([run(1, 'stuck_at_start', null), run(2, 'stuck_at_start', null)]), false);
 });
 
 test('a high-demand holding page is a site error, not a blank page', () => {

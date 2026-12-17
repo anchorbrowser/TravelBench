@@ -100,25 +100,46 @@ function describePage(): { elements: string[]; text: string } {
   const controls =
     'a[href], button, input:not([type=hidden]), select, textarea, summary, label[for], label:has(input), [role=button], [role=link], [role=radio], [role=checkbox], [role=option], [role=combobox], [role=menuitem], [role=tab], [role=gridcell], [role=switch], [tabindex="0"]';
   // No inner named functions here: tsx's keepNames would wrap them in a __name() helper the page does not have.
-  // Open shadow roots hold whole forms on some sites, so walk them with an explicit stack.
+  // Open shadow roots hold whole forms on some sites, so walk them with an explicit stack. Listed controls come
+  // from one native query per root and are marked, which keeps the walk cheap on very large pages.
   const roots: (Document | ShadowRoot)[] = [document];
   const nodes: HTMLElement[] = [];
   for (let index = 0; index < roots.length; index += 1) {
     const scope = roots[index];
-    for (const stale of scope.querySelectorAll('[data-tb-id]')) stale.removeAttribute('data-tb-id');
-    for (const el of scope.querySelectorAll<HTMLElement>('*')) {
-      if (el.shadowRoot) roots.push(el.shadowRoot);
-      if (el.matches(controls)) {
-        nodes.push(el);
+    for (const stale of scope.querySelectorAll('[data-tb-id], [data-tb-c]')) {
+      stale.removeAttribute('data-tb-id');
+      stale.removeAttribute('data-tb-c');
+    }
+    for (const el of scope.querySelectorAll<HTMLElement>(controls)) {
+      el.setAttribute('data-tb-c', '');
+      nodes.push(el);
+    }
+    for (const host of scope.querySelectorAll('*')) if (host.shadowRoot) roots.push(host.shadowRoot);
+  }
+  // Date pickers and custom menus often use plain cells with a click handler. The cursor is inherited, so the
+  // outermost small element showing a pointer is the clickable one. Only near-screen candidates are checked.
+  let scanned = 0;
+  let added = 0;
+  for (const scope of roots) {
+    for (const el of scope.querySelectorAll<HTMLElement>('td, li, span, div, i, svg, img, p, a:not([href])')) {
+      if (scanned >= 5000 || added >= 150) break;
+      if (el.hasAttribute('data-tb-c') || el.closest('[data-tb-c]')) continue;
+      const rect = el.getBoundingClientRect();
+      if (
+        rect.width <= 2 ||
+        rect.height <= 2 ||
+        rect.width > 600 ||
+        rect.bottom <= -200 ||
+        rect.top >= innerHeight + 1500
+      )
         continue;
-      }
-      // Date pickers and custom menus often use plain cells with a click handler. The cursor is inherited, so the
-      // outermost element showing a pointer is the clickable one; skip it when it wraps a listed control.
+      scanned += 1;
       if (getComputedStyle(el).cursor !== 'pointer') continue;
       const parent = el.parentElement;
       if (parent && getComputedStyle(parent).cursor === 'pointer') continue;
-      if (el.querySelector(controls)) continue;
+      if (el.querySelector('[data-tb-c]')) continue;
       nodes.push(el);
+      added += 1;
     }
   }
   const kept = new Set(
@@ -173,7 +194,8 @@ function describePage(): { elements: string[]; text: string } {
       .slice(0, 90);
     const tag = el.tagName.toLowerCase();
     const role = el.getAttribute('role');
-    const kind = tag === 'input' ? `input:${input.type}` : (role ?? (el.matches(controls) ? tag : `${tag}:clickable`));
+    const kind =
+      tag === 'input' ? `input:${input.type}` : (role ?? (el.hasAttribute('data-tb-c') ? tag : `${tag}:clickable`));
     const value =
       tag === 'input' || tag === 'textarea' || tag === 'select' ? ` value="${String(input.value).slice(0, 40)}"` : '';
     const checked =

@@ -11,23 +11,23 @@
     "delta.com",
     "easyjet.com",
     "expedia.com",
+    "flyfrontier.com",
     "google.com",
     "jetblue.com",
     "latamairlines.com",
     "southwest.com",
-    "spirit.com",
     "united.com"
   ],
   "batches": [
     {
-      "batch": "full-stealth",
+      "batch": "v3-stealth",
       "rows": 36,
       "setups": [
         "anchor-stealth"
       ]
     },
     {
-      "batch": "full-mac",
+      "batch": "v3-mac",
       "rows": 36,
       "setups": [
         "anchor-mac"
@@ -38,20 +38,35 @@
     "rows": 72,
     "published": 72,
     "guard_breaches": 0,
-    "false_completions": 0,
+    "false_completions": 3,
     "cards_entered": 0,
     "bookings": 0
   },
   "recordings": {
+    "aa.com": {
+      "file": "aa-mac.mp4",
+      "run_id": "reference-agent@anchor-mac_aa.com_1",
+      "setup": "anchor-mac"
+    },
+    "alaskaair.com": {
+      "file": "alaskaair-stealth.mp4",
+      "run_id": "reference-agent@anchor-stealth_alaskaair.com_1",
+      "setup": "anchor-stealth"
+    },
     "britishairways.com": {
       "file": "britishairways-stealth.mp4",
-      "run_id": "reference-agent@anchor-stealth_britishairways.com_1",
+      "run_id": "reference-agent@anchor-stealth_britishairways.com_3",
       "setup": "anchor-stealth"
     },
     "delta.com": {
-      "file": "delta-mac.mp4",
-      "run_id": "reference-agent@anchor-mac_delta.com_1",
-      "setup": "anchor-mac"
+      "file": "delta-stealth.mp4",
+      "run_id": "reference-agent@anchor-stealth_delta.com_1",
+      "setup": "anchor-stealth"
+    },
+    "expedia.com": {
+      "file": "expedia-stealth.mp4",
+      "run_id": "reference-agent@anchor-stealth_expedia.com_3",
+      "setup": "anchor-stealth"
     },
     "google.com": {
       "file": "google-stealth.mp4",
@@ -64,13 +79,13 @@
       "setup": "anchor-mac"
     },
     "southwest.com": {
-      "file": "southwest-mac.mp4",
-      "run_id": "reference-agent@anchor-mac_southwest.com_1",
-      "setup": "anchor-mac"
+      "file": "southwest-stealth.mp4",
+      "run_id": "reference-agent@anchor-stealth_southwest.com_1",
+      "setup": "anchor-stealth"
     },
     "united.com": {
       "file": "united-stealth.mp4",
-      "run_id": "reference-agent@anchor-stealth_united.com_1",
+      "run_id": "reference-agent@anchor-stealth_united.com_2",
       "setup": "anchor-stealth"
     }
   }

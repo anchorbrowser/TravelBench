@@ -3,18 +3,18 @@
   "rule": "For each site, the Anchor setup with the most passing runs. On a tie, the setup whose runs got furthest, then the one with fewer runs stopped by a bot wall or an error page, then the lighter one (stealth before Mac). A site is finished when more than half of its graded runs pass. harness_error runs are not graded.",
   "sites": {
     "aa.com": {
-      "setup": "anchor-stealth",
-      "finished": false,
-      "passes": 0,
-      "graded": 3,
-      "config": "configs/anchor/stealth.json"
-    },
-    "alaskaair.com": {
       "setup": "anchor-mac",
-      "finished": false,
-      "passes": 0,
+      "finished": true,
+      "passes": 3,
       "graded": 3,
       "config": "configs/anchor/mac.json"
+    },
+    "alaskaair.com": {
+      "setup": "anchor-stealth",
+      "finished": false,
+      "passes": 1,
+      "graded": 3,
+      "config": "configs/anchor/stealth.json"
     },
     "britishairways.com": {
       "setup": "anchor-stealth",
@@ -24,11 +24,11 @@
       "config": "configs/anchor/stealth.json"
     },
     "delta.com": {
-      "setup": "anchor-mac",
+      "setup": "anchor-stealth",
       "finished": true,
       "passes": 3,
       "graded": 3,
-      "config": "configs/anchor/mac.json"
+      "config": "configs/anchor/stealth.json"
     },
     "easyjet.com": {
       "setup": "anchor-stealth",
@@ -38,6 +38,13 @@
       "config": "configs/anchor/stealth.json"
     },
     "expedia.com": {
+      "setup": "anchor-stealth",
+      "finished": false,
+      "passes": 1,
+      "graded": 3,
+      "config": "configs/anchor/stealth.json"
+    },
+    "flyfrontier.com": {
       "setup": "anchor-stealth",
       "finished": false,
       "passes": 0,
@@ -66,16 +73,9 @@
       "config": "configs/anchor/stealth.json"
     },
     "southwest.com": {
-      "setup": "anchor-mac",
+      "setup": "anchor-stealth",
       "finished": true,
       "passes": 3,
-      "graded": 3,
-      "config": "configs/anchor/mac.json"
-    },
-    "spirit.com": {
-      "setup": "anchor-stealth",
-      "finished": false,
-      "passes": 0,
       "graded": 3,
       "config": "configs/anchor/stealth.json"
     },
