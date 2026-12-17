@@ -290,19 +290,24 @@ export async function runOne(options: RunOptions): Promise<RunRecord> {
 }
 
 /** Fetches recordings that were not saved during the run, for example when the network blocked the download. */
+/**
+ * Fetches recordings that were not saved during the run, for example when the network blocked the download.
+ * It writes only recording.mp4 and run.json in each run folder, never results.jsonl, so it is safe to use while
+ * a batch is still appending to that file. publish:live finds the recording by its file.
+ */
 export async function backfillRecordings(outDir: string): Promise<number> {
-  const records = readResults(outDir);
   let saved = 0;
-  for (const record of records) {
-    if (record.recording || !record.session_id) continue;
+  for (const record of readResults(outDir)) {
     const file = join(outDir, record.run_dir, RECORDING_FILE);
+    if (!record.session_id || existsSync(file)) continue;
     if (await downloadRecording(record.session_id, file, 20_000)) {
-      record.recording = RECORDING_FILE;
-      writeFileSync(join(outDir, record.run_dir, RUN_FILE), `${JSON.stringify(record, null, 2)}\n`);
+      writeFileSync(
+        join(outDir, record.run_dir, RUN_FILE),
+        `${JSON.stringify({ ...record, recording: RECORDING_FILE }, null, 2)}\n`
+      );
       saved += 1;
     }
   }
-  writeFileSync(join(outDir, RESULTS_FILE), records.map((record) => `${JSON.stringify(record)}\n`).join(''));
   return saved;
 }
 

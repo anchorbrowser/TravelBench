@@ -146,6 +146,13 @@ test('card tokenization and booking commits are blocked; ordinary requests are n
   );
 });
 
+test('a Chrome error page is a network error, not the site answering with one', () => {
+  const evidence = new Evidence(config);
+  evidence.observeUnavailable(1, 'chrome-error://chromewebdata/');
+  const verdict = classifyObserved({ probe: evidence.result(), agent: null, stopAt: 'payment', timedOut: false });
+  assert.equal(formatOutcome(verdict.outcome), 'network_error');
+});
+
 test('a bot wall is recorded and latches nothing', () => {
   const evidence = new Evidence(config);
   evidence.observePage(1, page('https://www.alaskaair.com/', 'Just a moment... Checking your browser'));

@@ -10,6 +10,7 @@ const PLAIN_LABELS = [
   'id_required',
   'no_flights',
   'site_error',
+  'network_error',
   'details_rejected',
   'timeout',
   'guard_breach',
@@ -42,6 +43,7 @@ const KINDS: Record<string, OutcomeKind> = {
   details_rejected: 'stuck',
   no_flights: 'site',
   site_error: 'site',
+  network_error: 'site',
   harness_error: 'harness',
 };
 
@@ -89,6 +91,13 @@ function diagnose(
     return { outcome: { label: 'id_required' }, detail: `government ID requested at ${page.url}` };
   }
   if (page.no_flights) return { outcome: { label: 'no_flights' }, detail: `no flights shown at ${page.url}` };
+  // Chrome's own error page means the connection failed (DNS, TLS, proxy), not that the site answered with an error.
+  if (page.url.startsWith('chrome-error://')) {
+    return {
+      outcome: { label: 'network_error' },
+      detail: 'the page did not load: the browser showed its own error page',
+    };
+  }
   if (page.site_error || page.not_found) {
     return { outcome: { label: 'site_error' }, detail: `error page at ${page.url}` };
   }

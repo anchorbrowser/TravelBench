@@ -50,7 +50,10 @@ const index: { batch: string; rows: number; setups: string[] }[] = [];
 for (const dir of batches) {
   const rows = readResults(dir).map((row) => {
     const file = join(dir, row.run_dir, 'probe-trail.json');
-    return regrade(row, existsSync(file) ? (JSON.parse(readFileSync(file, 'utf8')) as TrailEntry[]) : []);
+    const trail = existsSync(file) ? (JSON.parse(readFileSync(file, 'utf8')) as TrailEntry[]) : [];
+    // A recording fetched later by `live recordings` is only on disk, not in results.jsonl.
+    const recording = existsSync(join(dir, row.run_dir, 'recording.mp4')) ? 'recording.mp4' : row.recording;
+    return regrade({ ...row, recording }, trail);
   });
   const name = basename(dir);
   writeFileSync(join(out, 'all-runs', `${name}.jsonl`), jsonl(rows.map(slim)));

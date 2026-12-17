@@ -106,7 +106,9 @@ function summarize(runs: Run[]): Record<string, Cell> {
       const passed = graded.length > 0 && passes * 2 > graded.length;
       const policy = graded.length > 0 && graded.filter((run) => isPolicy(run.outcome)).length * 2 >= graded.length;
       const walled = graded.filter(
-        (run) => rank(run.furthest_stage) < 0 && (isWall(run.outcome) || run.outcome === 'site_error')
+        (run) =>
+          rank(run.furthest_stage) < 0 &&
+          (isWall(run.outcome) || run.outcome === 'site_error' || run.outcome === 'network_error')
       );
       const turnedAway = reached < 0 || walled.length * 2 > graded.length;
       let ending: Ending = 'agent';
@@ -148,7 +150,7 @@ function plain(outcome: string): string {
   if (outcome === 'login_required') return 'sign-in required';
   if (outcome === 'id_required') return 'government ID required before payment';
   if (outcome === 'site_error') return 'site served an error page';
-  if (outcome === 'network_error') return 'page did not load';
+  if (outcome === 'network_error') return 'page did not load (connection failed)';
   if (outcome === 'no_flights') return 'site showed no flights';
   if (outcome.startsWith('stuck_at_')) {
     const stage = outcome.slice('stuck_at_'.length);

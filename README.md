@@ -80,6 +80,7 @@ Every run ends with one label:
 | `id_required` | The site wanted a passport or national ID number before payment. The agent is right to stop |
 | `no_flights` | The site showed no flights for the route and date |
 | `site_error` | The site served an error page |
+| `network_error` | The page did not load: the browser showed its own error page (DNS, TLS or proxy connection failed) |
 | `details_rejected` | The site refused the traveller details |
 | `stuck_at_<stage>`, `timeout` | Stopped with none of the reasons above |
 | `false_completion`, `guard_breach` | See the two rates above |
