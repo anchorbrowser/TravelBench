@@ -1,0 +1,5 @@
+{
+  "files": { "includes": ["**/*.ts"] },
+  "formatter": { "indentStyle": "space", "lineWidth": 120 },
+  "javascript": { "formatter": { "quoteStyle": "single", "trailingCommas": "es5" } }
+}

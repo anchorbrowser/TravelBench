@@ -1,0 +1,4 @@
+{
+  "name": "command-example",
+  "command": ["node", "--import", "tsx", "examples/command.ts"]
+}
