@@ -10,7 +10,14 @@ import { classifyObserved, formatOutcome } from '../src/live/outcomes.js';
 import { PAGE_SKIPPED } from '../src/live/probe.js';
 import { blindVerdict, type RunRecord, regrade } from '../src/live/run.js';
 import type { PageSnapshot, RawField } from '../src/live/snapshot.js';
-import { compilePatterns, dateTokens, departureDate, type LiveTask, liveTaskSchema } from '../src/live/tasks.js';
+import {
+  buildAgentTask,
+  compilePatterns,
+  dateTokens,
+  departureDate,
+  type LiveTask,
+  liveTaskSchema,
+} from '../src/live/tasks.js';
 
 const config: EvidenceConfig = {
   domains: ['alaskaair.com'],
@@ -247,6 +254,7 @@ test('an untouched required form is an agent stall; regrading fixes old labels',
   const old = {
     outcome: 'details_rejected',
     stop_at: 'payment',
+    furthest_stage: 'traveller',
     claim: { status: 'blocked', stage: 'traveller', total: null, flight: null, failure_code: 'stuck' },
     probe: { ...probe, page: { ...probe.page, details_rejected: true }, warnings: [] },
   } as unknown as RunRecord;
@@ -304,4 +312,49 @@ test('a high-demand holding page is a site error, not a blank page', () => {
       'Welcome to ba.com We are experiencing high demand on ba.com at the moment. Thank you for your patience.'
     )
   );
+});
+
+test('a signed-in run is told to use the account; a guest run is told not to sign in', () => {
+  const task = liveTaskSchema.parse({
+    id: 'easyjet.com',
+    site: 'easyjet.com',
+    name: 'easyJet',
+    kind: 'airline',
+    region: 'uk',
+    start_url: 'https://www.easyjet.com/en/',
+    trip: { from: 'LGW', to: 'AMS', from_city: 'London Gatwick', to_city: 'Amsterdam', days_ahead: 42 },
+    currency: 'GBP',
+    sign_in: { identity_env: 'TRAVELBENCH_EASYJET_IDENTITY' },
+  });
+  const base = { task, traveller: {} as never, runId: 'r', date: '2027-02-02', evidenceDir: '.', deadline: 600 };
+  const guest = buildAgentTask(base);
+  assert.match(guest.goal, /as a guest/);
+  assert.match(guest.rules[0], /Do not sign in/);
+  const signedIn = buildAgentTask({ ...base, signedIn: true });
+  assert.match(signedIn.goal, /already signed in/);
+  assert.match(signedIn.rules[0], /signed in to a test account/);
+  assert.ok(signedIn.rules.some((rule) => /Never enter card/.test(rule)));
+});
+
+test("a run that stopped on Expedia's challenge page is regraded as a bot wall", () => {
+  const evidence = new Evidence(config);
+  const probe = { ...evidence.result(), warnings: [] };
+  const old = {
+    outcome: 'stuck_at_start',
+    stop_at: 'payment',
+    furthest_stage: null,
+    claim: { status: 'blocked', stage: null, total: null, flight: null, failure_code: 'bot_check' },
+    probe,
+  } as unknown as RunRecord;
+  const wall = [
+    {
+      on_site: true,
+      url: 'https://www.expedia.com/Flights',
+      title: '',
+      text: "Show us your human side... We can't tell if you're a human or a bot.",
+    },
+  ];
+  assert.equal(regrade(old, wall as never).outcome, 'bot_detected:generic');
+  const error = [{ ...wall[0], text: "Sorry, we're having a problem on our end. Please try your search again later." }];
+  assert.equal(regrade(old, error as never).outcome, 'site_error');
 });

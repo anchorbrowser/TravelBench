@@ -59,6 +59,8 @@ for (const dir of batches) {
   writeFileSync(join(out, 'all-runs', `${name}.jsonl`), jsonl(rows.map(slim)));
   index.push({ batch: name, rows: rows.length, setups: [...new Set(rows.map((row) => row.setup))] });
   for (const row of rows) {
+    // A retired task (its file removed from tasks/) stays in all-runs/ but leaves the results.
+    if (!existsSync(join(root, 'tasks', `${row.task_id}.json`))) continue;
     all.push(row);
     where.set(rowKey(row), dir);
   }

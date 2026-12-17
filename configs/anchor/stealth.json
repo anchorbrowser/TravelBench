@@ -3,7 +3,10 @@
     "proxy": { "active": true, "type": "anchor_proxy", "country_code": "auto" }
   },
   "browser": {
+    "captcha_solver": { "active": true },
     "extra_stealth": { "active": true },
-    "captcha_solver": { "active": true }
+    "keep_http_cache": { "active": true },
+    "adblock": { "active": false },
+    "popup_blocker": { "active": false }
   }
 }

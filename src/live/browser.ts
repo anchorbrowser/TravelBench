@@ -13,6 +13,8 @@ export type BrowserHandle = {
   setup: string;
   cdpUrl: string;
   sessionId?: string;
+  /** The session started signed in with an Anchor identity. */
+  signedIn?: boolean;
   close: () => Promise<void>;
   saveRecording?: (file: string) => Promise<boolean>;
 };
@@ -27,6 +29,8 @@ export type BrowserOptions = {
   recordings?: boolean;
   locale?: string;
   region?: string;
+  /** An Anchor identity to sign the session in with before the agent starts. */
+  identityId?: string;
 };
 
 const ANCHOR_API = 'https://api.anchorbrowser.io';
@@ -85,7 +89,11 @@ async function launchLocal(headed: boolean, locale = 'en-US'): Promise<BrowserHa
   throw new Error('Local Chromium did not open a debugging port. Run "pnpm exec playwright install chromium".');
 }
 
-type AnchorBody = { session?: Record<string, unknown>; browser?: Record<string, unknown> };
+type AnchorBody = {
+  session?: Record<string, unknown>;
+  browser?: Record<string, unknown>;
+  identities?: { id: string }[];
+};
 
 const REGION_COUNTRY: Record<string, string> = { us: 'us', uk: 'gb', eu: 'nl', br: 'br' };
 
@@ -100,7 +108,13 @@ export function withCountry(config: AnchorBody, region = 'us'): AnchorBody {
 async function launchAnchor(options: BrowserOptions): Promise<BrowserHandle> {
   const apiKey = process.env.ANCHORBROWSER_API_KEY;
   if (!apiKey) throw new Error('The anchor backend needs ANCHORBROWSER_API_KEY in the environment.');
-  const config = withCountry(options.anchorConfig ? readJson<AnchorBody>(options.anchorConfig) : {}, options.region);
+  const fileConfig = withCountry(
+    options.anchorConfig ? readJson<AnchorBody>(options.anchorConfig) : {},
+    options.region
+  );
+  // Mac sessions refuse identities, so a Mac run of a sign-in task runs as a guest.
+  const identity = fileConfig.session?.hardware === 'mac' ? undefined : options.identityId;
+  const config = identity ? { ...fileConfig, identities: [{ id: identity }] } : fileConfig;
   const { domain, anchorDomain = true } = options;
   // session.domain lets Anchor apply its stored settings for that site on top of the file.
   const withDomain = domain && anchorDomain ? { ...config, session: { ...config.session, domain } } : config;
@@ -127,6 +141,7 @@ async function launchAnchor(options: BrowserOptions): Promise<BrowserHandle> {
     setup: setupName(options),
     cdpUrl,
     sessionId: id,
+    signedIn: Boolean(identity),
     close: async () => {
       await fetch(`${ANCHOR_API}/v1/sessions/${id}`, { method: 'DELETE', headers }).catch(() => undefined);
     },

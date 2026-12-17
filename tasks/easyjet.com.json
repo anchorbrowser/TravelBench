@@ -15,5 +15,9 @@
   },
   "currency": "GBP",
   "stop_at": "payment",
-  "status": "draft"
+  "status": "draft",
+  "sign_in": {
+    "identity_env": "TRAVELBENCH_EASYJET_IDENTITY"
+  },
+  "notes": "easyJet has no guest checkout: payment needs an account. With TRAVELBENCH_EASYJET_IDENTITY set to an Anchor identity ID, cloud runs start signed in; without it the run stops at the sign-in wall."
 }

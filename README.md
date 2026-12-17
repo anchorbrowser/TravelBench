@@ -178,7 +178,9 @@ Many airline sites stop a browser before any search starts. That is part of the 
 | `local` (default otherwise) | Chromium on your machine, headless unless `--headed` |
 | `cdp` | Any browser that exposes a CDP URL, through `--cdp-url` or `TRAVELBENCH_CDP_URL` |
 
-Each file in [`configs/anchor/`](configs/anchor/) is the body sent to `POST /v1/sessions`. `"country_code": "auto"` sends the session out of the country the site serves: the US for US sites, the UK for UK sites, Brazil for Brazilian ones.
+Each file in [`configs/anchor/`](configs/anchor/) is the body sent to `POST /v1/sessions`. `"country_code": "auto"` sends the session out of the country the site serves: the US for US sites, the UK for UK sites, Brazil for Brazilian ones. Both files follow the recommended cloud and Mac configurations in Anchor's [stealth guide](https://docs.anchorbrowser.io/essentials/stealth). The cloud file turns the ad and popup blockers off, so the third-party scripts some sites use to recognise a returning browser still run, and keeps the HTTP cache on. The cache does not weaken the payment guard: the guard blocks POST and other non-GET requests, and the browser never answers those from its cache.
+
+Some sites have no guest checkout. A task marks that with `sign_in`, naming an environment variable that holds an [Anchor identity](https://docs.anchorbrowser.io/essentials/authenticated-applications) ID. When the variable is set, cloud runs start signed in to that account and the run row says `signed_in: true`; Mac sessions do not take identities, so Mac runs of those tasks stay guest runs. Without the variable the task runs as a guest and stops at the sign-in wall, as `login_required`. The account is a test account with placeholder details, and the payment guard is the same as on every other run.
 
 | File | What it turns on | Plan, going by the Anchor docs |
 |---|---|---|

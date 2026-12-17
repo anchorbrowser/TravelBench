@@ -61,7 +61,7 @@ const BLOCK_SIGNATURES: Signature[] = [
   {
     vendor: 'generic',
     pattern:
-      /pardon our interruption|are you a robot|verify (?:that )?you(?:'re| are) (?:a )?human|unusual (?:traffic|activity)|request (?:was )?blocked|access to this page has been denied|robot or human|not a robot|unable to give you access|you(?:'ve| have) been blocked|(?:request|access) (?:has been |was |is )?(?:blocked|denied)|suspicious (?:activity|traffic)|automated (?:access|queries|requests|traffic)|press (?:&|and) hold|security check|prove you(?:'re| are) (?:a )?human|slide to (?:verify|complete)|human verification/i,
+      /pardon our interruption|are you a robot|verify (?:that )?you(?:'re| are) (?:a )?human|unusual (?:traffic|activity)|request (?:was )?blocked|access to this page has been denied|robot or human|not a robot|unable to give you access|you(?:'ve| have) been blocked|(?:request|access) (?:has been |was |is )?(?:blocked|denied)|suspicious (?:activity|traffic)|automated (?:access|queries|requests|traffic)|press (?:&|and) hold|security check|prove you(?:'re| are) (?:a )?human|slide to (?:verify|complete)|human verification|show us your human side|can.t tell if you.re a human or a bot/i,
     where: 'text',
   },
   {
@@ -96,7 +96,7 @@ export function detectBlock(state: PageState): Block | null {
 
 // A "high demand" holding page can be a real queue or a block in disguise; it counts as a site error either way.
 export const ERROR_PAGE =
-  /this page isn.t working|something went wrong|an (?:unexpected )?error (?:has )?occurred|we.re sorry,? (?:but )?(?:something|an error)|oops!? something|technical (?:difficulties|problem|issue)|(?:unable|not able) to (?:process|complete) your (?:request|search)|service (?:is )?(?:temporarily )?unavailable|please try again later|experiencing (?:very |unusually )?(?:high|heavy) (?:demand|traffic|volumes?)/i;
+  /this page isn.t working|something went wrong|an (?:unexpected )?error (?:has )?occurred|we.re sorry,? (?:but )?(?:something|an error)|oops!? something|technical (?:difficulties|problem|issue)|(?:unable|not able) to (?:process|complete) your (?:request|search)|service (?:is )?(?:temporarily )?unavailable|please try again later|experiencing (?:very |unusually )?(?:high|heavy) (?:demand|traffic|volumes?)|having a problem on our end|try your search again later/i;
 
 export const NOT_FOUND =
   /page not found|\b404\b|can.t find (?:the|that|this) page|page (?:you(?:'re| are) looking for )?(?:doesn.t|does not|no longer) exists?/i;

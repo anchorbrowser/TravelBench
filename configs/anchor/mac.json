@@ -1,9 +1,11 @@
 {
   "session": {
     "hardware": "mac",
-    "proxy": { "active": true, "country_code": "auto" }
+    "proxy": { "active": true, "type": "anchor_proxy", "country_code": "auto" }
   },
   "browser": {
-    "captcha_solver": { "active": true }
+    "extra_stealth": { "active": true },
+    "captcha_solver": { "active": true },
+    "viewport": { "width": 1920, "height": 1080 }
   }
 }

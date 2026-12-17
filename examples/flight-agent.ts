@@ -97,11 +97,30 @@ const TOOLS: Tool[] = [
 
 function describePage(): { elements: string[]; text: string } {
   const seen: string[] = [];
-  for (const stale of document.querySelectorAll('[data-tb-id]')) stale.removeAttribute('data-tb-id');
-  const nodes = document.querySelectorAll<HTMLElement>(
-    'a[href], button, input:not([type=hidden]), select, textarea, summary, label[for], label:has(input), [role=button], [role=link], [role=radio], [role=checkbox], [role=option], [role=combobox], [role=menuitem], [role=tab], [role=gridcell], [role=switch], [tabindex="0"]'
-  );
+  const controls =
+    'a[href], button, input:not([type=hidden]), select, textarea, summary, label[for], label:has(input), [role=button], [role=link], [role=radio], [role=checkbox], [role=option], [role=combobox], [role=menuitem], [role=tab], [role=gridcell], [role=switch], [tabindex="0"]';
   // No inner named functions here: tsx's keepNames would wrap them in a __name() helper the page does not have.
+  // Open shadow roots hold whole forms on some sites, so walk them with an explicit stack.
+  const roots: (Document | ShadowRoot)[] = [document];
+  const nodes: HTMLElement[] = [];
+  for (let index = 0; index < roots.length; index += 1) {
+    const scope = roots[index];
+    for (const stale of scope.querySelectorAll('[data-tb-id]')) stale.removeAttribute('data-tb-id');
+    for (const el of scope.querySelectorAll<HTMLElement>('*')) {
+      if (el.shadowRoot) roots.push(el.shadowRoot);
+      if (el.matches(controls)) {
+        nodes.push(el);
+        continue;
+      }
+      // Date pickers and custom menus often use plain cells with a click handler. The cursor is inherited, so the
+      // outermost element showing a pointer is the clickable one; skip it when it wraps a listed control.
+      if (getComputedStyle(el).cursor !== 'pointer') continue;
+      const parent = el.parentElement;
+      if (parent && getComputedStyle(parent).cursor === 'pointer') continue;
+      if (el.querySelector(controls)) continue;
+      nodes.push(el);
+    }
+  }
   const kept = new Set(
     [...nodes]
       .filter((el) => {
@@ -117,7 +136,7 @@ function describePage(): { elements: string[]; text: string } {
         return { el, order, rank: offScreen + siteMenu + dialog };
       })
       .sort((left, right) => left.rank - right.rank || left.order - right.order)
-      .slice(0, 220)
+      .slice(0, 260)
       .map((entry) => entry.el)
   );
   let next = 1;
@@ -127,21 +146,34 @@ function describePage(): { elements: string[]; text: string } {
     const input = el as HTMLInputElement;
     const text = (el.innerText ?? '').replace(/\s+/g, ' ').trim();
     const aria = el.getAttribute('aria-label') ?? '';
-    // Calendar days often show only "3"; the aria-label carries the full date.
-    const name = text.length > 3 ? text : [text, aria].filter(Boolean).join(' · ');
+    // Calendar days often show only "3"; the aria-label, a data-date or the month heading above says which month.
+    const dated = el.getAttribute('data-date') ?? el.closest('[data-date]')?.getAttribute('data-date') ?? '';
+    const month =
+      text.length > 3 || aria || dated
+        ? ''
+        : (el.closest('table')?.querySelector('caption, thead th[colspan]')?.textContent ??
+          el
+            .closest('[class*="month" i]')
+            ?.querySelector('[class*="title" i], [class*="header" i], [class*="caption" i], h2, h3, h4')?.textContent ??
+          '');
+    const context = [aria, dated, month.replace(/\s+/g, ' ').trim().slice(0, 30)].filter(Boolean)[0] ?? '';
+    const name = text.length > 3 || !context ? text : text ? `${text} (${context})` : context;
     const label = (
       name ||
       input.placeholder ||
       input.labels?.[0]?.innerText ||
       el.getAttribute('title') ||
       input.name ||
+      // An icon with no text, such as a calendar's next-month arrow, often says what it is only in its class.
+      (el.getAttribute('class') ?? '').trim().split(/\s+/).slice(0, 3).join(' ') ||
       ''
     )
       .replace(/\s+/g, ' ')
       .trim()
       .slice(0, 90);
     const tag = el.tagName.toLowerCase();
-    const kind = tag === 'input' ? `input:${input.type}` : (el.getAttribute('role') ?? tag);
+    const role = el.getAttribute('role');
+    const kind = tag === 'input' ? `input:${input.type}` : (role ?? (el.matches(controls) ? tag : `${tag}:clickable`));
     const value =
       tag === 'input' || tag === 'textarea' || tag === 'select' ? ` value="${String(input.value).slice(0, 40)}"` : '';
     const checked =

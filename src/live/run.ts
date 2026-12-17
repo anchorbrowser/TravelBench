@@ -2,7 +2,7 @@ import { appendFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileS
 import { join, relative } from 'node:path';
 import { type AgentResult, type AgentRun, type AgentSpec, runAgent } from './agents.js';
 import { type BrowserHandle, type BrowserOptions, downloadRecording, openBrowser, setupName } from './browser.js';
-import { LOGIN_WALL } from './detect.js';
+import { detectBlock, ERROR_PAGE, LOGIN_WALL } from './detect.js';
 import type { TrailEntry } from './evidence.js';
 import { parseTotals } from './money.js';
 import { classifyObserved, formatOutcome, harnessError, type TotalCheck, type Verdict } from './outcomes.js';
@@ -27,6 +27,8 @@ export type RunRecord = {
   stop_at: Stage;
   started_at: string;
   duration_ms: number;
+  /** The run started signed in with an Anchor identity (sign-in tasks only). */
+  signed_in?: boolean;
   furthest_stage: Stage | null;
   outcome: string;
   outcome_detail: string;
@@ -78,6 +80,7 @@ export function readResults(dir: string): RunRecord[] {
 
 type Attempt = {
   sessionId?: string | null;
+  signedIn?: boolean;
   verdict: Verdict;
   result: AgentRun['result'];
   probe: ProbeResult | null;
@@ -109,13 +112,29 @@ export function regrade(record: RunRecord, trail: TrailEntry[] = []): RunRecord 
   // such as a wider sign-in pattern, see the page the run ended on.
   const last = trail.filter((entry) => entry.on_site).at(-1);
   const login = record.probe.page.login || Boolean(last && LOGIN_WALL.test(last.text));
+  // A run that never reached a flight list may have ended on a wall or error page that a later rule recognises.
+  // Only those runs: the trail keeps the first 600 characters, too little to judge a page that showed flights.
+  const early = !record.furthest_stage && last ? last : null;
+  const block =
+    record.probe.page.block ??
+    (early
+      ? detectBlock({
+          url: early.url,
+          title: early.title,
+          text: early.text,
+          html: '',
+          frames: [],
+          challengeShown: false,
+        })
+      : null);
+  const siteError = record.probe.page.site_error || Boolean(early && !block && ERROR_PAGE.test(early.text));
   // Totals on the payment pages of the trail, read with today's parser.
   const paymentTotals = trail
     .filter((entry) => entry.on_site && entry.payment)
     .flatMap((entry) => parseTotals(entry.text).map((total) => total.amount));
   const probe = {
     ...record.probe,
-    page: { ...record.probe.page, login },
+    page: { ...record.probe.page, login, block, site_error: siteError },
     payment_totals: [...new Set([...record.probe.payment_totals, ...paymentTotals])],
   };
   const agent: AgentResult | null = claim.status
@@ -183,6 +202,7 @@ async function observe(options: RunOptions, runId: string, runDir: string, date:
       domain: task.site,
       region: task.region,
       locale: REGION_LOCALE[task.region],
+      identityId: task.sign_in ? process.env[task.sign_in.identity_env] || undefined : undefined,
     });
   } catch (error) {
     return failedAttempt('the harness browser did not start', error);
@@ -195,6 +215,7 @@ async function observe(options: RunOptions, runId: string, runDir: string, date:
     errors: [],
     secrets: secretsInUrl(browser.cdpUrl),
     sessionId: browser.sessionId ?? null,
+    signedIn: browser.signedIn ?? false,
   };
   try {
     const probe = await Probe.start({
@@ -217,6 +238,7 @@ async function observe(options: RunOptions, runId: string, runDir: string, date:
         cdpUrl: browser.cdpUrl,
         evidenceDir: runDir,
         deadline: options.deadline ?? task.deadline_s ?? DEFAULT_DEADLINE_S,
+        signedIn: attempt.signedIn,
       });
       run = await runAgent(agent, agentTask, join(runDir, AGENT_LOG));
       await sleep(SETTLE_MS);
@@ -259,7 +281,7 @@ export async function runOne(options: RunOptions): Promise<RunRecord> {
   const outcome = await observe(options, runId, runDir, date).catch((error: unknown) =>
     failedAttempt('the harness failed before the run could be graded', error)
   );
-  const { verdict, result, probe, recording, errors, secrets, sessionId } = outcome;
+  const { verdict, result, probe, recording, errors, secrets, sessionId, signedIn } = outcome;
   const label = verdict.outcome.label;
   const record: RunRecord = redactDeep(
     {
@@ -275,6 +297,7 @@ export async function runOne(options: RunOptions): Promise<RunRecord> {
       route: `${task.trip.from}-${task.trip.to}`,
       departure: date,
       attempt,
+      ...(signedIn ? { signed_in: true } : {}),
       stop_at: task.stop_at,
       started_at: startedAt,
       duration_ms: Date.now() - started,

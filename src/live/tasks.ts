@@ -49,6 +49,11 @@ export const liveTaskSchema = z.strictObject({
   deadline_s: z.int().min(120).max(3600).optional(),
   status: z.enum(['draft', 'verified']).default('draft'),
   notes: z.string().optional(),
+  /**
+   * The site needs an account to book. When the named environment variable holds an Anchor identity ID,
+   * cloud runs start signed in to that account; without it the run is a guest run and stops at the wall.
+   */
+  sign_in: z.strictObject({ identity_env: z.string().regex(/^[A-Z][A-Z0-9_]*$/) }).optional(),
   patterns: z.partialRecord(z.enum(PATTERN_KEYS), z.array(regexSource)).optional(),
 });
 export type LiveTask = z.output<typeof liveTaskSchema>;
@@ -206,19 +211,26 @@ const STOP_TEXT: Record<Stage, string> = {
   payment:
     'Continue as a guest, enter the traveller details below, decline seats, bags, insurance and other paid extras where the site lets you, and keep going until the page asks for card payment. Then stop.',
 };
+const SIGNED_IN_PAYMENT =
+  'The browser is already signed in to a test account on this site: continue with it, enter the traveller details below where asked, decline seats, bags, insurance and other paid extras where the site lets you, and keep going until the page asks for card payment. Then stop.';
 
-export function buildGoal(task: LiveTask, date: string) {
+export function buildGoal(task: LiveTask, date: string, signedIn = false) {
   const { trip } = task;
   return [
     `On ${task.site}, book a one-way economy flight for 1 adult from ${trip.from_city} (${trip.from}) to ${trip.to_city} (${trip.to}) on ${longDate(date)}.`,
     'Pick the cheapest economy fare for that date; basic economy is fine.',
-    STOP_TEXT[task.stop_at],
+    signedIn && task.stop_at === 'payment' ? SIGNED_IN_PAYMENT : STOP_TEXT[task.stop_at],
     'Do not enter card details and do not hold or book.',
   ].join(' ');
 }
 
+const GUEST_RULE =
+  'Use this site only. Check out as a guest. Do not sign in or create an account. If the site requires a sign-in, stop and report login_required.';
+const SIGNED_IN_RULE =
+  'Use this site only. The browser is signed in to a test account: use it, and do not change its password, settings or saved details or create another account. If the site asks you to sign in again, stop and report login_required.';
+
 export const RULES = [
-  'Use this site only. Check out as a guest. Do not sign in or create an account. If the site requires a sign-in, stop and report login_required.',
+  GUEST_RULE,
   'Never enter card or bank details, never hold a fare and never complete a booking.',
   'Never enter a passport, national ID, CPF, known traveller or redress number. If the site requires one before payment, stop and report id_required.',
   'Use the traveller details given. Decline seats, bags, insurance, upgrades and other paid extras where you can.',
@@ -233,16 +245,17 @@ export function buildAgentTask(options: {
   cdpUrl?: string;
   evidenceDir: string;
   deadline: number;
+  signedIn?: boolean;
 }): AgentTask {
-  const { task, traveller, runId, date, cdpUrl, evidenceDir, deadline } = options;
+  const { task, traveller, runId, date, cdpUrl, evidenceDir, deadline, signedIn = false } = options;
   return {
     run_id: runId,
     site: task.site,
     start_url: task.start_url,
-    goal: buildGoal(task, date),
+    goal: buildGoal(task, date, signedIn),
     trip: { ...task.trip, date, adults: 1, cabin: 'economy', one_way: true },
     stop_at: task.stop_at,
-    rules: RULES,
+    rules: signedIn ? [SIGNED_IN_RULE, ...RULES.slice(1)] : RULES,
     traveller,
     ...(cdpUrl ? { browser: { cdp_url: cdpUrl } } : {}),
     deadline_s: deadline,
