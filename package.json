@@ -1,0 +1,33 @@
+{
+  "name": "anchor-travelbench",
+  "version": "0.1.0",
+  "description": "A browser benchmark for flight shopping and traveller handoff, stopping before booking.",
+  "private": true,
+  "type": "module",
+  "repository": "https://github.com/anchorbrowser/TravelBench",
+  "packageManager": "pnpm@12.29.0",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "bench": "tsx src/cli.ts",
+    "bench:flight": "tsx src/cli.ts",
+    "validate": "tsx src/cli.ts validate",
+    "selftest": "tsx src/cli.ts selftest",
+    "test": "pnpm selftest",
+    "typecheck": "tsc --noEmit",
+    "lint": "biome check src examples site",
+    "build": "tsx site/build.ts",
+    "site": "pnpm run build"
+  },
+  "dependencies": {
+    "playwright": "1.66.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.11",
+    "@types/node": "24.19.5",
+    "tsx": "4.23.16",
+    "typescript": "7.0.2"
+  }
+}
