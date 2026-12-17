@@ -35,13 +35,24 @@ const show = (target) => {
   tip.style.left = `${left + scrollX}px`;
   tip.style.top = `${(above < 8 ? box.bottom + 8 : above) + scrollY}px`;
 };
+// The first tooltip waits a beat so sweeping the cursor across the table does not flash one.
+// While one is open, or just after it closed, the next opens at once.
+let tipTimer;
+let tipClosedAt = 0;
 const hide = () => {
+  clearTimeout(tipTimer);
+  if (!tip.hidden) tipClosedAt = performance.now();
   tip.hidden = true;
 };
 document.addEventListener('pointerover', (event) => {
   const target = event.target.closest('[data-tip]');
-  if (target) show(target);
-  else hide();
+  if (!target) {
+    hide();
+    return;
+  }
+  clearTimeout(tipTimer);
+  if (!tip.hidden || performance.now() - tipClosedAt < 400) show(target);
+  else tipTimer = setTimeout(() => show(target), 150);
 });
 document.addEventListener('focusin', (event) => {
   const target = event.target.closest('[data-tip]');

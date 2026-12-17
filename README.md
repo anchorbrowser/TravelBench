@@ -27,7 +27,22 @@ It also ships a [simulator](#simulator): a fictional airline with fixed fares, f
 ## Results so far
 
 <!-- results:begin -->
-Results are written here by the published run. See [published/live/](published/live/).
+**Anchor got the agent to a flight list at 10 of 12 sites.** Once in, the agent finished at 6: it reached the payment page, or on Google Flights, which sells through others, the booking options. 2 stopped on an agent stall and 2 on a site rule (a sign-in or a government ID). 2 turned the agent away in most runs, even on the best setup.
+
+| Browser | Got&nbsp;in | Finished<br><sub>payment page</sub> | Agent stalled<br><sub>agent's job</sub> | Site rule<br><sub>sign-in or ID</sub> | Turned away | Runs passed |
+|:---|:---:|:---:|:---:|:---:|:---:|:---:|
+| **Anchor, best setup per site** | **10&nbsp;of&nbsp;12** | **6** | 2 | 2 | 2 | 18&nbsp;of&nbsp;36 |
+| Anchor on Mac hardware | 10&nbsp;of&nbsp;12 | 6 | 3 | 1 | 2 | 17&nbsp;of&nbsp;35 |
+| Anchor, proxy with extra stealth | 8&nbsp;of&nbsp;12 | 4 | 2 | 2 | 4 | 11&nbsp;of&nbsp;36 |
+
+<sub>12 sites, 3 runs per site on each browser, 2026-12-17. A site counts as got in when the agent reached a flight list and no bot wall or error page ended most of its runs. A site counts as finished when more than half of its graded runs pass: they reached the payment page, or the booking options on Google Flights. Runs where the harness itself failed (`harness_error`) are not graded. Best setup per site takes, for each site, the Anchor setup with the most passing runs, picked after the runs, so read it as a guide to which setup to use, not as one fixed configuration.</sub>
+
+| Setup | Session settings | Sites | Finished |
+|---|---|---|---|
+| Proxy with extra stealth | [`configs/anchor/stealth.json`](configs/anchor/stealth.json) | 3 | British Airways, Google Flights, United Airlines |
+| Mac hardware | [`configs/anchor/mac.json`](configs/anchor/mac.json) | 3 | Delta Air Lines, JetBlue, Southwest Airlines |
+
+**Nothing was booked.** 72 runs recorded: 0 cards entered, 0 bookings, 0 guard breaches, 0 false completions in the published runs. Every run, failed ones included, is in [`published/live/`](published/live/), and the page is built from it by `pnpm run build`.
 <!-- results:end -->
 
 ## Quick start

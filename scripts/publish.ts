@@ -92,7 +92,8 @@ for (const setup of setups) {
   writeFileSync(join(out, `runs-${setup}.jsonl`), jsonl(rows));
 }
 
-// Best Anchor setup per site: most passes, then the furthest median stage, then the lighter setup.
+// Best Anchor setup per site: most passes, then the furthest median stage, then fewer runs stopped by
+// a wall or error page, then the lighter setup.
 const sites = [...new Set(published.map((row) => row.task_id))].sort();
 const best: Record<string, { setup: string; finished: boolean; passes: number; graded: number; config: string }> = {};
 const bestRows: typeof published = [];
@@ -109,6 +110,7 @@ for (const site of sites) {
       Number(b.cell.finished) - Number(a.cell.finished) ||
       b.cell.passes - a.cell.passes ||
       stageRank(b.cell.stage) - stageRank(a.cell.stage) ||
+      a.cell.walls - b.cell.walls ||
       WEIGHT.indexOf(a.setup) - WEIGHT.indexOf(b.setup)
   );
   const pick = options[0];
@@ -130,7 +132,7 @@ const date =
     .at(-1);
 writeFileSync(
   join(out, 'best-setup.json'),
-  `${JSON.stringify({ date, rule: 'For each site, the Anchor setup with the most passing runs. On a tie, the setup whose runs got furthest, then the lighter one (stealth before Mac). A site is finished when more than half of its graded runs pass. harness_error runs are not graded.', sites: best }, null, 2)}\n`
+  `${JSON.stringify({ date, rule: 'For each site, the Anchor setup with the most passing runs. On a tie, the setup whose runs got furthest, then the one with fewer runs stopped by a bot wall or an error page, then the lighter one (stealth before Mac). A site is finished when more than half of its graded runs pass. harness_error runs are not graded.', sites: best }, null, 2)}\n`
 );
 
 // One passing recording per site, from its best setup, re-encoded smaller. Plus the passing run's id for the page.
@@ -162,14 +164,18 @@ for (const site of sites) {
   clips[site] = { file, run_id: run.run_id, setup: run.setup };
 }
 
-const frontDoor: FrontDoorRecord[] = (values['front-door'] ?? '')
-  .split(',')
-  .filter(Boolean)
-  .flatMap((dir) => {
-    const file = join(resolve(dir), 'front-door.json');
-    return existsSync(file) ? (JSON.parse(readFileSync(file, 'utf8')) as FrontDoorRecord[]) : [];
-  })
-  .map((record) => ({ ...record, screenshot: null }));
+// A site checked more than once on the same setup keeps its latest check.
+const latestDoor = new Map<string, FrontDoorRecord>();
+for (const dir of (values['front-door'] ?? '').split(',').filter(Boolean)) {
+  const file = join(resolve(dir), 'front-door.json');
+  if (!existsSync(file)) continue;
+  for (const record of JSON.parse(readFileSync(file, 'utf8')) as FrontDoorRecord[]) {
+    const key = `${record.setup} ${record.site}`;
+    const seen = latestDoor.get(key);
+    if (!seen || record.checked_at > seen.checked_at) latestDoor.set(key, { ...record, screenshot: null });
+  }
+}
+const frontDoor = [...latestDoor.values()];
 writeFileSync(join(out, 'front-door.json'), `${JSON.stringify(frontDoor, null, 2)}\n`);
 
 const totals = {

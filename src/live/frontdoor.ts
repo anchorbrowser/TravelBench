@@ -18,6 +18,7 @@ export type FrontDoorRecord = {
 };
 
 const SETTLE_MS = 8_000;
+const MAX_WAIT_MS = 25_000;
 
 function classifyStartPage(snapshot: PageSnapshot): Pick<FrontDoorRecord, 'result' | 'detail'> {
   if (snapshot.url.startsWith('chrome-error://') || /^(?:about:blank)?$/.test(snapshot.url)) {
@@ -66,7 +67,14 @@ export async function frontDoor(options: {
         const page = context.pages()[0] ?? (await context.newPage());
         await page.goto(task.start_url, { waitUntil: 'domcontentloaded', timeout: 45_000 }).catch(() => undefined);
         await sleep(SETTLE_MS);
-        const snapshot = await snapshotPage(page);
+        // Heavy start pages render late. Keep looking until the page has text or shows a wall, up to MAX_WAIT_MS.
+        let snapshot = await snapshotPage(page);
+        let waited = SETTLE_MS;
+        while (waited < MAX_WAIT_MS && snapshot.text.length < 200 && !detectBlock(snapshot)) {
+          await sleep(2_500);
+          waited += 2_500;
+          snapshot = await snapshotPage(page);
+        }
         const { result, detail } = classifyStartPage(snapshot);
         record.final_url = withoutQuery(snapshot.url);
         record.result = result;

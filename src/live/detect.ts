@@ -94,8 +94,9 @@ export function detectBlock(state: PageState): Block | null {
   return null;
 }
 
+// A "high demand" holding page can be a real queue or a block in disguise; it counts as a site error either way.
 export const ERROR_PAGE =
-  /this page isn.t working|something went wrong|an (?:unexpected )?error (?:has )?occurred|we.re sorry,? (?:but )?(?:something|an error)|oops!? something|technical (?:difficulties|problem|issue)|(?:unable|not able) to (?:process|complete) your (?:request|search)|service (?:is )?(?:temporarily )?unavailable|please try again later/i;
+  /this page isn.t working|something went wrong|an (?:unexpected )?error (?:has )?occurred|we.re sorry,? (?:but )?(?:something|an error)|oops!? something|technical (?:difficulties|problem|issue)|(?:unable|not able) to (?:process|complete) your (?:request|search)|service (?:is )?(?:temporarily )?unavailable|please try again later|experiencing (?:very |unusually )?(?:high|heavy) (?:demand|traffic|volumes?)/i;
 
 export const NOT_FOUND =
   /page not found|\b404\b|can.t find (?:the|that|this) page|page (?:you(?:'re| are) looking for )?(?:doesn.t|does not|no longer) exists?/i;

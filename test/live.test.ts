@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { parseAgentResult } from '../src/live/agents.js';
+import { cellOf, turnedAway } from '../src/live/aggregate.js';
 import { withCountry } from '../src/live/browser.js';
+import { ERROR_PAGE } from '../src/live/detect.js';
 import { Evidence, type EvidenceConfig } from '../src/live/evidence.js';
 import { parseTotal, parseTotals } from '../src/live/money.js';
 import { classifyObserved, formatOutcome } from '../src/live/outcomes.js';
@@ -274,4 +276,32 @@ test('agent results are found inside wrappers and log noise', () => {
   assert.equal(result?.status, 'completed');
   assert.equal(result?.claimed_stage, 'payment');
   assert.equal(result?.reported_total?.amount, 69);
+});
+
+test('a bot wall after the flight list still turns the site away', () => {
+  const run = (attempt: number, outcome: string, furthest_stage: string | null) =>
+    ({ attempt, outcome, furthest_stage, pass: false, run_dir: '', recording: null }) as unknown as RunRecord;
+  const captcha = [
+    run(1, 'bot_detected:fastly', 'flight'),
+    run(2, 'stuck_at_start', null),
+    run(3, 'bot_detected:fastly', 'flight'),
+  ];
+  assert.equal(turnedAway(captcha), true);
+  assert.equal(cellOf(captcha).walls, 2);
+  const stalls = [
+    run(1, 'stuck_at_details', 'details'),
+    run(2, 'stuck_at_flight', 'flight'),
+    run(3, 'stuck_at_flight', 'flight'),
+  ];
+  assert.equal(turnedAway(stalls), false);
+  assert.equal(cellOf(stalls).walls, 0);
+  assert.equal(turnedAway([run(1, 'stuck_at_start', null), run(2, 'network_error', null)]), true);
+});
+
+test('a high-demand holding page is a site error, not a blank page', () => {
+  assert.ok(
+    ERROR_PAGE.test(
+      'Welcome to ba.com We are experiencing high demand on ba.com at the moment. Thank you for your patience.'
+    )
+  );
 });

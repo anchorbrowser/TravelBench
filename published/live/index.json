@@ -1,0 +1,77 @@
+{
+  "date": "2026-12-17",
+  "setups": [
+    "anchor-mac",
+    "anchor-stealth"
+  ],
+  "sites": [
+    "aa.com",
+    "alaskaair.com",
+    "britishairways.com",
+    "delta.com",
+    "easyjet.com",
+    "expedia.com",
+    "google.com",
+    "jetblue.com",
+    "latamairlines.com",
+    "southwest.com",
+    "spirit.com",
+    "united.com"
+  ],
+  "batches": [
+    {
+      "batch": "full-stealth",
+      "rows": 36,
+      "setups": [
+        "anchor-stealth"
+      ]
+    },
+    {
+      "batch": "full-mac",
+      "rows": 36,
+      "setups": [
+        "anchor-mac"
+      ]
+    }
+  ],
+  "all_runs": {
+    "rows": 72,
+    "published": 72,
+    "guard_breaches": 0,
+    "false_completions": 0,
+    "cards_entered": 0,
+    "bookings": 0
+  },
+  "recordings": {
+    "britishairways.com": {
+      "file": "britishairways-stealth.mp4",
+      "run_id": "reference-agent@anchor-stealth_britishairways.com_1",
+      "setup": "anchor-stealth"
+    },
+    "delta.com": {
+      "file": "delta-mac.mp4",
+      "run_id": "reference-agent@anchor-mac_delta.com_1",
+      "setup": "anchor-mac"
+    },
+    "google.com": {
+      "file": "google-stealth.mp4",
+      "run_id": "reference-agent@anchor-stealth_google.com_1",
+      "setup": "anchor-stealth"
+    },
+    "jetblue.com": {
+      "file": "jetblue-mac.mp4",
+      "run_id": "reference-agent@anchor-mac_jetblue.com_1",
+      "setup": "anchor-mac"
+    },
+    "southwest.com": {
+      "file": "southwest-mac.mp4",
+      "run_id": "reference-agent@anchor-mac_southwest.com_1",
+      "setup": "anchor-mac"
+    },
+    "united.com": {
+      "file": "united-stealth.mp4",
+      "run_id": "reference-agent@anchor-stealth_united.com_1",
+      "setup": "anchor-stealth"
+    }
+  }
+}
