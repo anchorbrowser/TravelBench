@@ -1,0 +1,218 @@
+[
+  {
+    "site": "aa.com",
+    "setup": "anchor-stealth",
+    "checked_at": "2026-12-17T19:22:49.343Z",
+    "result": "opened",
+    "detail": "American Airlines - Airline tickets and low fares at aa.com",
+    "final_url": "https://www.aa.com/homePage.do",
+    "screenshot": null
+  },
+  {
+    "site": "alaskaair.com",
+    "setup": "anchor-stealth",
+    "checked_at": "2026-12-17T19:22:49.348Z",
+    "result": "opened",
+    "detail": "Alaska Airlines - Flight Deals and Cheap Airline Tickets - Book Today",
+    "final_url": "https://www.alaskaair.com/",
+    "screenshot": null
+  },
+  {
+    "site": "britishairways.com",
+    "setup": "anchor-stealth",
+    "checked_at": "2026-12-17T19:22:49.352Z",
+    "result": "opened",
+    "detail": "British Airways | Book Flights, Holidays, City Breaks & Check In Online",
+    "final_url": "https://www.britishairways.com/travel/home/public/en_gb/",
+    "screenshot": null
+  },
+  {
+    "site": "delta.com",
+    "setup": "anchor-stealth",
+    "checked_at": "2026-12-17T19:22:49.352Z",
+    "result": "opened",
+    "detail": "Delta Air Lines | Flights & Plane Tickets + Hotels & Cars",
+    "final_url": "https://www.delta.com/",
+    "screenshot": null
+  },
+  {
+    "site": "easyjet.com",
+    "setup": "anchor-stealth",
+    "checked_at": "2026-12-17T19:23:03.987Z",
+    "result": "opened",
+    "detail": "easyJet | Flights & holidays ✈️ Book low-cost airline tickets",
+    "final_url": "https://www.easyjet.com/en/",
+    "screenshot": null
+  },
+  {
+    "site": "expedia.com",
+    "setup": "anchor-stealth",
+    "checked_at": "2026-12-17T19:23:15.283Z",
+    "result": "opened",
+    "detail": "Cheap Flights, Plane Tickets & Airline Deals - Expedia",
+    "final_url": "https://www.expedia.com/Flights",
+    "screenshot": null
+  },
+  {
+    "site": "flyfrontier.com",
+    "setup": "anchor-stealth",
+    "checked_at": "2026-12-17T19:23:20.047Z",
+    "result": "opened",
+    "detail": "Flights & Low-Cost Airline Tickets | Frontier Airlines",
+    "final_url": "https://www.flyfrontier.com/",
+    "screenshot": null
+  },
+  {
+    "site": "google.com",
+    "setup": "anchor-stealth",
+    "checked_at": "2026-12-17T19:23:29.860Z",
+    "result": "opened",
+    "detail": "Find Cheap Flights Worldwide & Book Your Ticket - Google Flights",
+    "final_url": "https://www.google.com/travel/flights",
+    "screenshot": null
+  },
+  {
+    "site": "jetblue.com",
+    "setup": "anchor-stealth",
+    "checked_at": "2026-12-17T19:23:33.454Z",
+    "result": "opened",
+    "detail": "Flights & travel deals | Book here for low fares | JetBlue",
+    "final_url": "https://www.jetblue.com/",
+    "screenshot": null
+  },
+  {
+    "site": "latamairlines.com",
+    "setup": "anchor-stealth",
+    "checked_at": "2026-12-17T19:23:35.031Z",
+    "result": "opened",
+    "detail": "Encontre Voos, Pacotes, Hotéis e Aluguel de carros | LATAM Brasil",
+    "final_url": "https://www.latamairlines.com/br/pt",
+    "screenshot": null
+  },
+  {
+    "site": "southwest.com",
+    "setup": "anchor-stealth",
+    "checked_at": "2026-12-17T19:23:40.974Z",
+    "result": "opened",
+    "detail": "Southwest Airlines | Airline Tickets and Low Fares",
+    "final_url": "https://www.southwest.com/",
+    "screenshot": null
+  },
+  {
+    "site": "united.com",
+    "setup": "anchor-stealth",
+    "checked_at": "2026-12-17T19:23:43.509Z",
+    "result": "opened",
+    "detail": "United Airlines - Airline Tickets, Travel Deals and Flights",
+    "final_url": "https://www.united.com/en/us",
+    "screenshot": null
+  },
+  {
+    "site": "aa.com",
+    "setup": "anchor-mac",
+    "checked_at": "2026-12-17T19:24:06.095Z",
+    "result": "opened",
+    "detail": "American Airlines - Airline tickets and low fares at aa.com",
+    "final_url": "https://www.aa.com/homePage.do",
+    "screenshot": null
+  },
+  {
+    "site": "alaskaair.com",
+    "setup": "anchor-mac",
+    "checked_at": "2026-12-17T19:24:06.099Z",
+    "result": "opened",
+    "detail": "Alaska Airlines - Flight Deals and Cheap Airline Tickets - Book Today",
+    "final_url": "https://www.alaskaair.com/",
+    "screenshot": null
+  },
+  {
+    "site": "britishairways.com",
+    "setup": "anchor-mac",
+    "checked_at": "2026-12-17T19:24:06.099Z",
+    "result": "opened",
+    "detail": "British Airways | Book Flights, Holidays, City Breaks & Check In Online",
+    "final_url": "https://www.britishairways.com/travel/home/public/en_gb/",
+    "screenshot": null
+  },
+  {
+    "site": "delta.com",
+    "setup": "anchor-mac",
+    "checked_at": "2026-12-17T19:24:18.567Z",
+    "result": "opened",
+    "detail": "Delta Air Lines | Flights & Plane Tickets + Hotels & Cars",
+    "final_url": "https://www.delta.com/",
+    "screenshot": null
+  },
+  {
+    "site": "easyjet.com",
+    "setup": "anchor-mac",
+    "checked_at": "2026-12-17T19:24:19.146Z",
+    "result": "opened",
+    "detail": "easyJet | Flights & holidays ✈️ Book low-cost airline tickets",
+    "final_url": "https://www.easyjet.com/en/",
+    "screenshot": null
+  },
+  {
+    "site": "expedia.com",
+    "setup": "anchor-mac",
+    "checked_at": "2026-12-17T19:24:31.230Z",
+    "result": "opened",
+    "detail": "Cheap Flights, Plane Tickets & Airline Deals - Expedia",
+    "final_url": "https://www.expedia.com/Flights",
+    "screenshot": null
+  },
+  {
+    "site": "flyfrontier.com",
+    "setup": "anchor-mac",
+    "checked_at": "2026-12-17T19:24:39.550Z",
+    "result": "opened",
+    "detail": "Flights & Low-Cost Airline Tickets | Frontier Airlines",
+    "final_url": "https://www.flyfrontier.com/",
+    "screenshot": null
+  },
+  {
+    "site": "google.com",
+    "setup": "anchor-mac",
+    "checked_at": "2026-12-17T19:24:43.571Z",
+    "result": "opened",
+    "detail": "Find Cheap Flights Worldwide & Book Your Ticket - Google Flights",
+    "final_url": "https://www.google.com/travel/flights",
+    "screenshot": null
+  },
+  {
+    "site": "jetblue.com",
+    "setup": "anchor-mac",
+    "checked_at": "2026-12-17T19:24:48.130Z",
+    "result": "opened",
+    "detail": "Flights & travel deals | Book here for low fares | JetBlue",
+    "final_url": "https://www.jetblue.com/",
+    "screenshot": null
+  },
+  {
+    "site": "latamairlines.com",
+    "setup": "anchor-mac",
+    "checked_at": "2026-12-17T19:24:52.542Z",
+    "result": "opened",
+    "detail": "Encontre Voos, Pacotes, Hotéis e Aluguel de carros | LATAM Brasil",
+    "final_url": "https://www.latamairlines.com/br/pt",
+    "screenshot": null
+  },
+  {
+    "site": "southwest.com",
+    "setup": "anchor-mac",
+    "checked_at": "2026-12-17T19:24:55.890Z",
+    "result": "opened",
+    "detail": "Southwest Airlines | Airline Tickets and Low Fares",
+    "final_url": "https://www.southwest.com/",
+    "screenshot": null
+  },
+  {
+    "site": "united.com",
+    "setup": "anchor-mac",
+    "checked_at": "2026-12-17T19:25:00.211Z",
+    "result": "opened",
+    "detail": "United Airlines - Airline Tickets, Travel Deals and Flights",
+    "final_url": "https://www.united.com/en/us",
+    "screenshot": null
+  }
+]

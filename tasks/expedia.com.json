@@ -1,0 +1,19 @@
+{
+  "id": "expedia.com",
+  "site": "expedia.com",
+  "name": "Expedia",
+  "kind": "agency",
+  "region": "us",
+  "start_url": "https://www.expedia.com/Flights",
+  "trip": {
+    "from": "JFK",
+    "to": "MIA",
+    "from_city": "New York",
+    "to_city": "Miami",
+    "days_ahead": 42,
+    "weekday": "tue"
+  },
+  "currency": "USD",
+  "stop_at": "payment",
+  "status": "draft"
+}

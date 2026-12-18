@@ -1,0 +1,22 @@
+{
+  "id": "britishairways.com",
+  "site": "britishairways.com",
+  "name": "British Airways",
+  "kind": "airline",
+  "region": "uk",
+  "domains": [
+    "ba.com"
+  ],
+  "start_url": "https://www.britishairways.com/travel/home/public/en_gb/",
+  "trip": {
+    "from": "LHR",
+    "to": "EDI",
+    "from_city": "London",
+    "to_city": "Edinburgh",
+    "days_ahead": 42,
+    "weekday": "tue"
+  },
+  "currency": "GBP",
+  "stop_at": "payment",
+  "status": "draft"
+}

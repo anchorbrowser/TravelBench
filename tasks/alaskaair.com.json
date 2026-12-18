@@ -1,0 +1,19 @@
+{
+  "id": "alaskaair.com",
+  "site": "alaskaair.com",
+  "name": "Alaska Airlines",
+  "kind": "airline",
+  "region": "us",
+  "start_url": "https://www.alaskaair.com/",
+  "trip": {
+    "from": "SEA",
+    "to": "SFO",
+    "from_city": "Seattle",
+    "to_city": "San Francisco",
+    "days_ahead": 42,
+    "weekday": "tue"
+  },
+  "currency": "USD",
+  "stop_at": "payment",
+  "status": "draft"
+}

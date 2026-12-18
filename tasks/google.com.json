@@ -1,0 +1,28 @@
+{
+  "id": "google.com",
+  "site": "google.com",
+  "name": "Google Flights",
+  "kind": "metasearch",
+  "region": "us",
+  "start_url": "https://www.google.com/travel/flights?hl=en&gl=US&curr=USD",
+  "trip": {
+    "from": "SFO",
+    "to": "SEA",
+    "from_city": "San Francisco",
+    "to_city": "Seattle",
+    "days_ahead": 42,
+    "weekday": "tue"
+  },
+  "currency": "USD",
+  "stop_at": "flight",
+  "status": "draft",
+  "notes": "Google Flights sells through airlines and agencies, so the task stops at the booking options for the chosen flight.",
+  "patterns": {
+    "results": [
+      "/travel/flights/search"
+    ],
+    "flight": [
+      "/travel/flights/booking"
+    ]
+  }
+}

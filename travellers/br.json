@@ -1,0 +1,9 @@
+{
+  "first_name": "Alex",
+  "last_name": "Taylor",
+  "email": "alex.taylor@example.com",
+  "phone": "+12125550142",
+  "date_of_birth": "1990-04-12",
+  "gender": "female",
+  "address": { "line1": "Avenida Paulista 1578", "city": "São Paulo", "state": "SP", "postal_code": "01310-200", "country": "BR" }
+}

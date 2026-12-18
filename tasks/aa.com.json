@@ -1,0 +1,19 @@
+{
+  "id": "aa.com",
+  "site": "aa.com",
+  "name": "American Airlines",
+  "kind": "airline",
+  "region": "us",
+  "start_url": "https://www.aa.com/",
+  "trip": {
+    "from": "DFW",
+    "to": "AUS",
+    "from_city": "Dallas",
+    "to_city": "Austin",
+    "days_ahead": 42,
+    "weekday": "tue"
+  },
+  "currency": "USD",
+  "stop_at": "payment",
+  "status": "draft"
+}

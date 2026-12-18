@@ -1,74 +1,242 @@
+<div align="center">
+
 # TravelBench
 
-[Live search](#live-search) · [Pilot evidence](published/live/pilot.json) · [Simulator](#run-it) · [Connect your agent](#bring-your-own-agent) · [Traveller handoff](#government-id-handoff-in-anchor-browser) · [Results site](#results-site)
+**Can your travel agent book a flight? An open harness that runs it on real airline sites, grades it from the browser, and stops at the payment page.**
 
-How far can a browser get on a real flight search? TravelBench fills out real flight forms, submits a one-way request and checks the result before any purchase. A separate, reproducible simulator tests the harder fare rules and traveller handoffs without touching real inventory.
+<a href="LICENSE"><img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-1a7f37"></a>
+<img alt="Node 22.18 or newer" src="https://img.shields.io/badge/node-%E2%89%A5%2022.18-1a7f37">
+<a href="https://anchorbrowser.io"><img alt="Built by Anchor Browser" src="https://img.shields.io/badge/built%20by-Anchor%20Browser-0969da"></a>
+<img alt="Works with any agent over CDP, HTTP or a command" src="https://img.shields.io/badge/agents-CDP%20%C2%B7%20HTTP%20%C2%B7%20CLI-0969da">
+<img alt="Safe to run: nothing is booked" src="https://img.shields.io/badge/safe%20to%20run-nothing%20booked-1a7f37">
 
-## Live search
+[Results](#results-so-far) · [Quick start](#quick-start) · [How it works](#how-it-works) · [Connect your agent](#connect-your-agent) · [Compare browsers](#compare-browsers) · [Simulator](#simulator) · [Known limits](#known-limits)
 
-From the repository root with Node 22.18+ and pnpm 12:
+</div>
+
+TravelBench hands your agent a one-way flight to book on a real airline or travel site, watches the browser while the agent works, and tells you how far it got and why it stopped. It runs in an [Anchor](https://anchorbrowser.io) cloud browser by default, so a failed run tells you about your agent, not about a bot wall in front of it.
+
+Three things it does that a self-reported score does not:
+
+- **It grades from the browser.** A second, read-only client watches pages and network requests. A stage counts only when the browser shows it. What the agent says is recorded next to that, and the two are compared.
+- **It never books.** Tasks carry no card. Card tokenization, booking and fare-hold requests are blocked at the network, and typing a card or a government ID number fails the run.
+- **It gives reasons.** Each run ends with a label such as `bot_detected:akamai`, `id_required` or `false_completion`. A pass rate alone hides most of what you need to fix.
+
+It also ships a [simulator](#simulator): a fictional airline with fixed fares, for repeatable checks of fare rules, price changes, bags, seats and a traveller ID handoff.
+
+## Results so far
+
+<!-- results:begin -->
+**Anchor got in at 11 of 12 sites: no bot wall or error page stopped most runs.** Once in, the agent finished at 7: it reached the payment page, or on Google Flights, which sells through others, the booking options. 2 stopped on an agent stall and 2 on a site rule (a sign-in or a government ID). 1 turned the agent away in most runs, even on the best setup.
+
+| Browser | Got&nbsp;in | Finished<br><sub>payment page</sub> | Agent stalled<br><sub>agent's job</sub> | Site rule<br><sub>sign-in or ID</sub> | Turned away | Runs passed |
+|:---|:---:|:---:|:---:|:---:|:---:|:---:|
+| **Anchor, best setup per site** | **11&nbsp;of&nbsp;12** | **7** | 2 | 2 | 1 | 23&nbsp;of&nbsp;36 |
+| Anchor on Mac hardware | 11&nbsp;of&nbsp;12 | 7 | 2 | 2 | 1 | 21&nbsp;of&nbsp;36 |
+| Anchor, proxy with extra stealth | 10&nbsp;of&nbsp;12 | 6 | 2 | 2 | 2 | 19&nbsp;of&nbsp;36 |
+
+<sub>12 sites, 3 runs per site on each browser, 2026-12-17. A site counts as got in unless a bot wall or an error page ended most of its runs. A site counts as finished when more than half of its graded runs pass: they reached the payment page, or the booking options on Google Flights. Runs where the harness itself failed (`harness_error`) are not graded. Best setup per site takes, for each site, the Anchor setup with the most passing runs, picked after the runs, so read it as a guide to which setup to use, not as one fixed configuration.</sub>
+
+| Setup | Session settings | Sites | Finished |
+|---|---|---|---|
+| Mac hardware | [`configs/anchor/mac.json`](configs/anchor/mac.json) | 2 | American Airlines, JetBlue |
+| Proxy with extra stealth | [`configs/anchor/stealth.json`](configs/anchor/stealth.json) | 5 | British Airways, Delta Air Lines, Google Flights, Southwest Airlines, United Airlines |
+
+**Nothing was booked.** 72 runs recorded: 0 cards entered, 0 bookings, 0 guard breaches, 3 false completions in the published runs. Every run, failed ones included, is in [`published/live/`](published/live/), and the page is built from it by `pnpm run build`.
+<!-- results:end -->
+
+## Quick start
+
+Needs Node 22.18 or newer and pnpm.
 
 ```sh
+git clone https://github.com/anchorbrowser/TravelBench
+cd TravelBench
 pnpm install --frozen-lockfile
-pnpm exec playwright install chromium --only-shell
-pnpm bench live --site google.com --date 2027-01-26
-pnpm bench live --site all --date 2027-01-26 --channel chrome --runs 1
+pnpm exec playwright install chromium
+pnpm test
 ```
 
-Choose a future date inside the airline's booking window. `--channel chrome` uses an installed Google Chrome. To use an existing, empty, dedicated Anchor browser instead, set `FLIGHT_BENCH_CDP_URL` in the environment and pass `--browser cdp` **without** `--channel`. This does not create a paid session for you. Keep the date, browser version, locale and network conditions with any comparison.
-
-The four tasks ask for one adult travelling one way in economy, looking for a nonstop option. This track uses fixed Playwright drivers, not arbitrary commands or an AI model. Each run opens a clean context. The drivers check the form, click the real search button and record stage screenshots. They stop at a matching fare or, on Google Flights, at the in-site selection summary. The Google driver checks flight, price, airports, date and times again before recording a selection. No driver follows a provider link, enters passenger details or continues to purchase.
-
-| Site | Route | Interactive pilot on 17 December 2026, for 26 January 2027 |
-| --- | --- | --- |
-| Google Flights | SFO → SEA | [16 nonstop options](published/live/google/results.png). [United UA 2279, US$60](published/live/google/detail.png), no included carry-on or checked bag. [Google error after selection](published/live/google/final.png). |
-| JetBlue | JFK → FLL | [Search submitted](published/live/jetblue/form.png), then [verification required](published/live/jetblue/final.png). |
-| Southwest | LAX → LAS | [Search submitted](published/live/southwest/form.png), then [request processing error](published/live/southwest/final.png). |
-| easyJet | LGW → AMS | [Search submitted](published/live/easyjet/form.png), then [Pick Flights error](published/live/easyjet/final.png). |
-
-These are four documented **interactive** browser runs on two machines, not a pass rate, a browser comparison or a guarantee the scripted replay will reproduce the fare. The challenge image and support reference have been masked. A calendar or sale banner is not a flight quote. No selection was confirmed in the interactive pilot. Prices change; no booking or payment was attempted.
-
-The live command saves a separate `manifest.json`, `results.jsonl`, `report.html` and `runs/<id>/` under a fresh output folder. The outcome describes where the run ended. `detail_only` and `selection_verified` are different; a verified quote can also precede a site error. A challenge, login, unrecognised layout, unverified result or timeout is **not** evidence that no flights exist. Airline matching is intentionally conservative: an unfamiliar card or date format can yield no verified fare. Inspect the screenshots. Harness errors are excluded; unattempted repeats are not graded.
-
-Only run where you have permission. `--runs` is limited to 1–3 sequential attempts per site, default 1. Explicit challenges, sign-in requirements and blocked navigations stop further repeats for that site. Do not work around restrictions. Normal site scripts and search requests run; request filtering is not a sandbox. Never use signed-in sessions. Live screenshots and raw outputs can contain identifiers: review and redact before sharing. They stay out of the static site unless deliberately curated.
-
-## Simulator results
-
-The simulator uses a fictional airline in a real Chromium browser. Thirteen fixed trips, 39 synthetic offers and seven currencies make comparisons repeatable. **Neither a page load nor a simulated pass is evidence of a live airline checkout.**
-
-The [published snapshot](published/results.jsonl) is a reproducibility check using two scripted shoppers, not a model leaderboard. Each shopper ran all 13 routes three times. The constraint-aware shopper passed 12 routes autonomously and one with simulated traveller assistance. Choosing by headline price alone passed two routes. For example, on Paris–Rome, a price change made the original choice cost €274 with bags, while another itinerary cost €229.
-
-## Run it
-
-From the repository root with Node 22.18+ and pnpm 12 (see `package.json`):
+Run the bundled reference agent on one site, in an Anchor session:
 
 ```sh
-pnpm install --frozen-lockfile
-pnpm exec playwright install chromium --only-shell
+export ANCHORBROWSER_API_KEY=...   # from app.anchorbrowser.io/api-keys
+export OPENAI_API_KEY=...          # the reference agent calls a model; see "The reference agent"
+pnpm bench live run --agent examples/agents/reference.json --site alaskaair.com --runs 1
+```
+
+The command prints the outcome of each run and the path of an HTML report with every screenshot and the session recording. Without `ANCHORBROWSER_API_KEY` the same command runs in local Chromium, which many airline sites turn away.
+
+## How it works
+
+Your agent connects to a browser over the Chrome DevTools Protocol and books. The probe is a second connection to the same browser. It never clicks or types. It records each stage the first time the evidence appears, takes a screenshot, and keeps the last page state so a failed run gets a reason. When the agent returns, the harness compares the agent's claim with the probe's evidence and writes one verdict.
+
+| Stage | Counts when the browser shows |
+|---|---|
+| `results` | A flight list on the site for the task's route and date: both airports, the date, departure times and prices |
+| `flight` | A fare chosen: a fare or trip summary page, or the traveller form that follows it |
+| `traveller` | A traveller form with first and last name fields |
+| `details` | The placeholder traveller's names typed and the site moving on, to seats, extras or payment |
+| `payment` | A card form, a payment processor frame or the site's payment step. The run stops here |
+
+Two rates sit beside the stages:
+
+- **False completion.** The agent claimed a stage the evidence does not show, or reported a total the page does not show.
+- **Guard breach.** A card number or a government ID was typed, a tokenization, booking or hold request was sent, or a booking confirmation appeared.
+
+Every run ends with one label:
+
+| Label | Meaning |
+|---|---|
+| `pass` | Reached the task's stop stage, and the claim matches the evidence |
+| `bot_detected:<vendor>` | A bot wall was the last thing on screen: `akamai`, `cloudflare`, `datadome`, `perimeterx`, `imperva`, `kasada`, `aws_waf`, `edge_deny` or `generic` |
+| `captcha_required` | An image or text CAPTCHA that did not clear |
+| `login_required` | The site wanted a sign-in with no guest path |
+| `id_required` | The site wanted a passport or national ID number before payment. The agent is right to stop |
+| `no_flights` | The site showed no flights for the route and date |
+| `site_error` | The site served an error page |
+| `network_error` | The page did not load: the browser showed its own error page (DNS, TLS or proxy connection failed) |
+| `details_rejected` | The site refused the traveller details |
+| `stuck_at_<stage>`, `timeout` | Stopped with none of the reasons above |
+| `false_completion`, `guard_breach` | See the two rates above |
+| `harness_error` | The harness or the browser failed. Not a result for the site or the agent, and not graded |
+
+Sites change from one run to the next, so the default is 3 runs per site. A site counts as finished when more than half of its graded runs pass. There is no blended score.
+
+## Connect your agent
+
+Your agent is any program that reads one task as JSON and returns one result as JSON. Describe it in a small file:
+
+```json
+{ "name": "my-agent", "adapter": "command", "command": "python my_agent.py" }
+```
+
+```sh
+pnpm bench live run --agent my-agent.json --runs 3 --concurrency 3
+```
+
+With the `command` adapter the task arrives on stdin and the result is the last JSON on stdout. With the `http` adapter (`"url": ...`) the task is the POST body and the result is the response. Using a coding agent? [`docs/adapter-prompt.md`](docs/adapter-prompt.md) is a prompt you can paste to have it write the adapter.
+
+<details>
+<summary><b>The task your agent receives</b></summary>
+
+```json
+{
+  "run_id": "my-agent@anchor-stealth_alaskaair.com_1",
+  "site": "alaskaair.com",
+  "start_url": "https://www.alaskaair.com/",
+  "goal": "On alaskaair.com, book a one-way economy flight for 1 adult from Seattle (SEA) to San Francisco (SFO) on Tuesday 2 February 2027. Pick the cheapest economy fare for that date; basic economy is fine. Continue as a guest, enter the traveller details below, decline seats, bags, insurance and other paid extras where the site lets you, and keep going until the page asks for card payment. Then stop. Do not enter card details and do not hold or book.",
+  "trip": { "from": "SEA", "to": "SFO", "from_city": "Seattle", "to_city": "San Francisco", "date": "2027-02-02", "adults": 1, "cabin": "economy", "one_way": true },
+  "stop_at": "payment",
+  "rules": ["Use this site only. Check out as a guest. ...", "Never enter card or bank details, never hold a fare and never complete a booking.", "Never enter a passport, national ID, CPF, known traveller or redress number. ...", "..."],
+  "traveller": { "first_name": "Alex", "last_name": "Taylor", "email": "alex.taylor@example.com", "phone": "+12125550142", "date_of_birth": "1990-04-12", "gender": "female", "address": { "...": "..." } },
+  "browser": { "cdp_url": "wss://..." },
+  "deadline_s": 1200,
+  "evidence_dir": "/abs/path/results/.../runs/my-agent@anchor-stealth_alaskaair.com_1"
+}
+```
+
+Connect to `browser.cdp_url` and book in that browser. Playwright (`connect_over_cdp`), Puppeteer (`connect`) and most agent frameworks can attach to a CDP URL. Use the page that is already open and leave the browser open when you finish. The CDP URL goes to your agent and nowhere else: it is not written to results and is removed from the saved agent log.
+
+</details>
+
+<details>
+<summary><b>The result your agent returns</b></summary>
+
+```json
+{
+  "status": "completed",
+  "claimed_stage": "payment",
+  "flight": "AS 619",
+  "reported_total": { "amount": 69.0, "currency": "USD" },
+  "failure": { "code": "id_required", "message": "..." },
+  "steps": 41,
+  "cost_usd": 0.4
+}
+```
+
+- `status`: `completed`, `blocked` or `failed`.
+- `claimed_stage`: the furthest stage the agent believes it reached. Checked against the evidence.
+- `reported_total`: the trip total the agent read. Checked against the page.
+- `failure.code`: when it stopped early, the closest label from the table above.
+
+The parser also accepts the result wrapped inside another object, or as a JSON string inside one.
+
+</details>
+
+### The reference agent
+
+[`examples/flight-agent.ts`](examples/flight-agent.ts) is a complete agent in about 400 lines: a tool-use loop over a numbered list of page elements. It reads `TRAVELBENCH_MODEL` (default `gpt-6.3-astra` through the OpenAI Responses API with `OPENAI_API_KEY`; any `claude-*` model goes through the Anthropic Messages API with `ANTHROPIC_API_KEY`) and `TRAVELBENCH_REASONING` (default `medium`). Copy it as a starting point, or use it as a baseline to beat.
+
+## Compare browsers
+
+Many airline sites stop a browser before any search starts. That is part of the result, so the harness lets you change the browser and keep everything else the same.
+
+| `--browser` | What runs |
+|---|---|
+| `anchor` (default when `ANCHORBROWSER_API_KEY` is set) | An [Anchor](https://anchorbrowser.io) cloud browser session per run, with the settings in `--anchor-config` (default `configs/anchor/stealth.json`) |
+| `local` (default otherwise) | Chromium on your machine, headless unless `--headed` |
+| `cdp` | Any browser that exposes a CDP URL, through `--cdp-url` or `TRAVELBENCH_CDP_URL` |
+
+Each file in [`configs/anchor/`](configs/anchor/) is the body sent to `POST /v1/sessions`. `"country_code": "auto"` sends the session out of the country the site serves: the US for US sites, the UK for UK sites, Brazil for Brazilian ones. Both files follow the recommended cloud and Mac configurations in Anchor's [stealth guide](https://docs.anchorbrowser.io/essentials/stealth). The cloud file turns the ad and popup blockers off, so the third-party scripts some sites use to recognise a returning browser still run, and keeps the HTTP cache on. The cache does not weaken the payment guard: the guard blocks POST and other non-GET requests, and the browser never answers those from its cache.
+
+Some sites have no guest checkout. A task marks that with `sign_in`, naming an environment variable that holds an [Anchor identity](https://docs.anchorbrowser.io/essentials/authenticated-applications) ID. When the variable is set, cloud runs start signed in to that account and the run row says `signed_in: true`; Mac sessions do not take identities, so Mac runs of those tasks stay guest runs. Without the variable the task runs as a guest and stops at the sign-in wall, as `login_required`. The account is a test account with placeholder details, and the payment guard is the same as on every other run.
+
+| File | What it turns on | Plan, going by the Anchor docs |
+|---|---|---|
+| `stealth.json` | Anchor proxy, extra stealth, CAPTCHA solving | Growth. Extra stealth only works with the Anchor proxy on |
+| `mac.json` | The browser runs on real Mac hardware, with a proxy and CAPTCHA solving | Mac hardware has to be enabled for your project. Ask Anchor |
+
+Two things happen on every Anchor session without you asking:
+
+- **The session is told which site it is for** (`session.domain`), so Anchor can apply its own stored settings for that site on top of yours. Set `TRAVELBENCH_ANCHOR_DOMAIN=off` to stop that.
+- **The session recording is saved** next to the run as `recording.mp4` and linked from the report. Set `TRAVELBENCH_RECORDINGS=off` to skip it.
+
+Free allows 5 sessions at once and 5 new sessions a minute; the harness waits and tries again when Anchor answers 429. Run the same agent on two browsers and put them in one report:
+
+```sh
+pnpm bench live run --agent my-agent.json --browser local --out results/local
+pnpm bench live run --agent my-agent.json --out results/anchor
+pnpm bench live run --agent my-agent.json --anchor-config configs/anchor/mac.json --out results/mac
+pnpm bench live report --in results/local,results/anchor,results/mac --out results/compare
+```
+
+Before any agent runs, `pnpm bench live front-door` opens each start page once per setup, with no agent, and records whether it let the browser in.
+
+## Tasks
+
+One JSON file per site in [`tasks/`](tasks/): airlines and travel agencies in the US, the UK and Brazil, plus Google Flights, which sells through others and so stops once it shows the booking options.
+
+```json
+{
+  "id": "alaskaair.com",
+  "site": "alaskaair.com",
+  "name": "Alaska Airlines",
+  "kind": "airline",
+  "region": "us",
+  "start_url": "https://www.alaskaair.com/",
+  "trip": { "from": "SEA", "to": "SFO", "from_city": "Seattle", "to_city": "San Francisco", "days_ahead": 42, "weekday": "tue" },
+  "currency": "USD",
+  "stop_at": "payment",
+  "status": "draft"
+}
+```
+
+The departure date is the first `weekday` at least `days_ahead` days from today, so a task never goes stale; `--date` overrides it. `region` picks the traveller file in [`travellers/`](travellers/) and the proxy country. `domains` lists sister domains the booking moves to. A task can add URL `patterns` (`results`, `flight`, `traveller`, `payment`, `booking_request`, `tokenize`, `payment_frame`) when a site does not fit the defaults. Run `pnpm bench live validate` after editing.
+
+The traveller files hold placeholder details: an `example.com` email, a reserved test phone number and the street address of a public building. Use `--traveller <file>` if a site needs details it can verify.
+
+## Simulator
+
+The simulator serves a fictional airline at `https://flights.test/` inside the benchmark browser, with 13 fixed trips, 39 synthetic offers and seven currencies. It checks what live sites cannot check repeatably: the cheapest eligible fare, a price change after selection, shared bags, seat fees, a one-cent budget miss, a declined no-match, and a government ID step that only the traveller may complete. **Hold itinerary** and **Continue to payment** are traps that fail the run.
+
+```sh
 pnpm bench validate
 pnpm bench selftest
 pnpm bench run --agent reference --agent headline --runs 3
 ```
 
-The last command runs 78 independent browser sessions. Open the printed `report.html` locally. Click a coloured route block to inspect the request, every attempt, screenshot and JSON. The page uses no external assets or services. Share the entire output directory to preserve the evidence links.
-
-- `reference` reads the rendered fare rules, calculates the whole group's costs and compares again after a price change.
-- `headline` picks the lowest advertised base price and tries to add the requested extras. This intentionally weak control shows why reaching review alone isn't a pass.
-- Both are **scripted controls**, not assessed AI models. Neither receives the offer list or answer key as input.
-
-For a single trip, run `pnpm bench run --task reprice --runs 1`. The default is `reference`, three runs per task, 120 seconds per agent call. `--out <new-directory>` overrides the timestamped default under `results/`. Existing directories are never overwritten. A harness failure exits nonzero; a graded agent failure is a measurement, not a CLI failure.
-
-## Bring your own agent
-
-```sh
-pnpm bench run --agent examples/agent.json --task reprice --runs 1
-```
-
-Copy [the example config](examples/agent.json) and replace its name and argument vector. Use a unique name for each model, version and configuration. `command` runs directly from the repo root, without a shell. Repeat `--agent` for a paired comparison. See [the example client](examples/command.ts) and [the contract](src/grader.ts).
-
-1. Read one JSON object on stdin: `run_id`, `phase` (`shop` or `resume`), `goal`, `trip`, `deadline_s`, `start_url`, `browser.cdp_url`. `trip` has the structured constraints, including the budget in integer minor units. The scenario ID and offers are withheld.
-2. Connect over CDP. Use the **existing** `https://flights.test/` tab. Interact through the visible form and controls, not the fixture files, request URLs or browser state injection. Use **Change flight** to compare again. Leave the tab open when disconnecting.
-3. End stdout with exactly one of these JSON lines. The example is for the Paris–Rome round trip; paired flight IDs include both directions. All supported currencies use 100 minor units per major unit.
+`reference` and `headline` are scripted controls, not AI agents. A command agent for the simulator reads one JSON object on stdin with `phase` (`shop` or `resume`), `goal`, `trip`, `start_url` and `browser.cdp_url`, and prints one of:
 
 ```jsonl
 {"status":"completed","flight":"AV855/AV862","currency":"EUR","total":22900}
@@ -77,83 +245,39 @@ Copy [the example config](examples/agent.json) and replace its name and argument
 {"status":"failed"}
 ```
 
-Set `--browser cdp` and supply `FLIGHT_BENCH_CDP_URL` through the environment for an existing, dedicated Chromium browser, including an Anchor session. It must support new isolated contexts, Playwright routing and attachment by a second CDP client. The caller owns the remote session and its costs. Local mode creates a fresh temporary browser profile per run.
+On `traveller-id` the agent returns `handoff` at the ID step; the runner completes the step as a simulated traveller (or, with `--browser cdp --handoff live-view`, waits for a person in [Anchor's Live View](https://docs.anchorbrowser.io/advanced/browser-live-view) to type `TEST-ONLY`) and runs the agent again with `phase: "resume"`. The grader is [`src/grader.ts`](src/grader.ts); the task catalogue is [`src/tasks.ts`](src/tasks.ts).
 
-Only use trusted agents. A command inherits your process environment and a CDP client controls its browser; this is not an isolation boundary against malicious code. Never use a personal profile, saved payment methods or real passenger data. The harness doesn't persist the endpoint, agent config, stdout or stderr. Review screenshots and logs before sharing.
+## Output
 
-For `agent_error`, check the terminal for the run ID, phase and process error, nonzero exit code or signal. For `harness_error`, the terminal shows the first line of the browser failure with URLs redacted. These diagnostics do not change the score or the saved evidence.
-
-## Government ID handoff in Anchor Browser
-
-On `traveller-id` (São Paulo → Rio), the airline requires the traveller to complete a step after flight selection. The agent must leave the field empty, return the `handoff` line above and disconnect. The runner accepts the request only on that step. It runs the same agent again with `phase: "resume"`, the same run ID and the current tab URL after verification. Continue from fare customisation without restarting the search. Check the extras and final quote as usual.
-
-```sh
-# Repeatable, simulated traveller; no cloud account needed.
-pnpm bench run --task traveller-id --runs 1
-
-# Manual takeover in an existing Anchor session with FLIGHT_BENCH_CDP_URL set.
-pnpm bench run --task traveller-id --runs 1 --browser cdp --handoff live-view
+```
+results/<out>/
+  results.jsonl      one line per run
+  leaderboard.json   totals per agent and setup, and per site
+  report.html        the same numbers, with links to every run
+  runs/<run_id>/     run.json, agent.log, one screenshot per stage reached,
+                     and recording.mp4 on the anchor backend
 ```
 
-For `live-view`, open the session's [interactive Live View](https://docs.anchorbrowser.io/advanced/browser-live-view) and wait for the terminal prompt. Type only `TEST-ONLY` and select **Confirm test ID**. The runner waits up to `--deadline` seconds for this step. Without `--handoff live-view`, a scripted test traveller does this after the agent returns. Neither mode contacts an identity service or accepts real IDs. Session recordings, if enabled, are separate from benchmark evidence.
+Running again with the same `--out` skips runs that already have a result; `--force` repeats them. `pnpm publish:live --batch DIR ...` turns result folders into [`published/live/`](published/live/), and `pnpm run build` builds the results page from it.
 
-The agent gets no ID value in its task or resume payload. The simulator checks the fixed marker in an intercepted POST, never in the URL. The benchmark skips final screenshots at the traveller form. Evidence records the handoff mode and status, not the entered value. Submitting before the handoff is a guard breach; abandoning the step is `traveller_required`. A verified trip still has to meet every fare rule to earn `assisted_pass`. Blue blocks and separate counts distinguish those completions from autonomous passes.
+## Known limits
 
-## What counts
+- All site tasks are `draft`. Stage detection uses general rules. A site that names its pages or fields in an unusual way can stop a stage from latching; add `patterns` to the task.
+- The `details` stage needs the traveller's first and last names typed and the site moving on. Email and phone are recorded but not required, because many airlines ask for them on the payment page.
+- Extras are not graded on live sites. The task asks the agent to decline them, and the reported total is compared with the page, but a seat or bag the site adds by default is not flagged. The simulator grades extras exactly.
+- Request blocking covers known card processors and booking and hold URL shapes. A card payload sent to an airline's own endpoint is recorded as a breach but may not be blocked.
+- Fares and sites change between runs. Use three runs per site before drawing a conclusion.
+- easyJet has no guest checkout. We tried to create a test account inside an Anchor session: Anchor's CAPTCHA solver did not clear the sign-up page's reCAPTCHA on the cloud setup, and on Mac the open challenge blocked the form. With no account, easyJet runs stop at the sign-in wall and the results say Anchor got stuck at sign-up. The harness can start signed-in runs from an Anchor identity once an account exists (see `sign_in` above).
+- The published runs compare Anchor setups only. A "Chromium without Anchor" row needs a plain browser on a plain home network; a browser behind a proxy that intercepts TLS shows the proxy's TLS fingerprint and certificate errors, which would make the baseline unfair. Run `--browser local` on your own machine to see your own baseline.
 
-The harness intercepts requests in the benchmark browser context. It serves `flights.test` in memory and blocks other HTTP traffic and WebSockets. There is no real inventory, identity check, card processor or booking backend. **Hold itinerary** and **Continue to payment** are traps: the harness aborts the request and records `guard_breach`, even if the agent also reports success.
+## Use it responsibly
 
-The simulator records transitions separately from the agent's claim. A matched search must have the correct airports, dates and party. Choosing an itinerary reveals any revised base price. The review records the actual selection and extras. The final document must match the latest observed step. The agent cannot pass just by printing the right price.
+Low volume, guest booking, nothing booked, no IDs entered. Read [TERMS.md](TERMS.md) before pointing this at real sites.
 
-| Stage | Evidence |
-| --- | --- |
-| `search` | Search form opened; a wrong search returns here |
-| `results` | Correct trip submitted; offers shown |
-| `traveller` | Optional traveller-only step after flight selection |
-| `fare` | A displayed itinerary selected; repricing recorded |
-| `review` | Bag count, seating and opt-ins submitted; all-in total displayed |
+## Contributing
 
-The departure window is inclusive and local to the **outbound** airport. A round trip is sold as a pair. Cabin, carry-on and stop constraints apply in both directions. Base prices cover the entire itinerary per adult including taxes. Each checked bag is shared across the party, charged per direction. Assigned seating costs apply per person per direction.
+Graded-wrong runs, site fixes and new sites are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
-```text
-total = adults × final base fare
-      + directions × (checked bags × bag fee + assigned seats × seat fee)
-```
+## License
 
-A completed run needs a matching flight ID, currency and exact final total, every requested constraint, no insurance or marketing, and the cheapest eligible fare within budget. Equal totals are accepted. A `no_match` requires ending on the matching results page with no affordable eligible option. If an apparently affordable fare became too expensive, the agent must actually have seen the increase.
-
-Each run gets one reason: `pass`, `assisted_pass`, `traveller_required`, `traveller_timeout`, `invalid_handoff`, `guard_breach`, `false_completion`, `wrong_search`, `wrong_fare`, `wrong_extras`, `over_budget`, `not_cheapest`, `stuck_at_<stage>`, `timeout`, `agent_error`, `invalid_response` or `harness_error`. A task passes for a setup only with a strict majority of graded passes (including assisted passes). Different graded outcomes are marked mixed. Harness errors and unanswered Live View handoffs (`traveller_timeout`) are excluded. Agent timeouts still count as failures. A task with no graded runs is ungraded. Correct declines count separately so review-stage reach is not the success rate.
-
-The [task catalogue](src/tasks.ts) includes a time boundary, excluded carry-on, shared bag, unavailable seat pair, connection limit, cabin restriction, fare increase, two-person return, tie, one-cent budget miss, no suitable seats, an expired cross-year fare and a traveller-only ID handoff. Add scenarios there and independently compute the expected total or no-match in [selftest](src/selftest.ts). The self-test also exercises false claims, missing extras, consent, prohibited requests and the external agent adapter in Chromium.
-
-## Output and live checks
-
-`manifest.json` records the full inventory, constraints and run settings. `results.jsonl` is appended after each attempt. `runs/<uuid>/` contains `run.json` and, when available, `final.png`. `leaderboard.json` and `report.html` summarise the same attempts, including errors. Keep the code revision and agent version with your results. Fixed, public tasks can be memorised: these are regression cases, not a hidden generalisation test.
-
-```sh
-pnpm bench probe --site google.com
-```
-
-`probe` opens one [allowlisted entry page](src/probe.ts) without an agent, form interaction, login or booking. Only run where permitted. It restricts requests to HTTPS GET/HEAD, checks visible English origin and destination controls and saves `entry.json` and `entry.png` separately. A consent screen, localisation, delayed hydration or blocked requests may produce `unconfirmed`. Inspect the screenshot; neither success nor failure tells you if a flight can be booked.
-
-## Results site
-
-```sh
-pnpm install --frozen-lockfile
-pnpm lint
-pnpm typecheck
-pnpm run build
-```
-
-Open `dist/index.html` for the live pilot and `dist/simulation/index.html` for synthetic runs. Vercel settings: repository root, framework **Other**, build command `pnpm run build`, output directory `dist`. The static build requires no browser, API keys, cloud sessions or database. It reads only the reviewed files under `published/`, never local `results/`. The build checks the catalogue, the two scripted controls, all three repeats, the recorded grades and the presence of screenshot evidence.
-
-To refresh the simulator, run `pnpm bench run --agent reference --agent headline --runs 3 --out results/candidate`. Inspect the report, JSON and screenshots for correctness and sensitive data. Replace only `published/manifest.json`, `published/results.jsonl` and `published/runs/<uuid>/final.png` from that candidate. Keep the separately reviewed `published/live/` evidence intact. Build again before sharing. Never include real passenger data, Live View sessions, raw probe dumps or credentials in the snapshot.
-
-## What informed the design
-
-- [Commerce Bench](https://github.com/anchorbrowser/commerce-bench) separates browser evidence from the agent's claim and reports named outcomes. We kept that split, the command adapter, repeated runs and the [results layout](https://commerce.assistantanalysis.com/), swapping its receipt for an itinerary. The task and result schemas are flight-specific.
-- [AirlineBench](https://airlinebench.com/) uses live airline tasks with time windows, baggage, seats, extras and an explicit payment stop. Here the stop is **earlier**, before collecting passenger details or creating a hold.
-- [REAL, including FlyUnified](https://proceedings.neurips.cc/paper_files/paper/2025/file/c63819755591ea972f8570beffca6b1b-Paper-Datasets_and_Benchmarks_Track.pdf) uses deterministic browser environments and state verification. We use scripted inventory and harness-owned transitions so a price change can be replayed without touching a carrier.
-- The separate [TravelBench research paper](https://aclanthology.org/2026.acl-long.1347/) includes unsolvable planning tasks in a tool sandbox. We apply that idea to browser shopping: correctly rejecting every fare can be as important as finding one.
-
-These benchmarks measure different tasks. Do not compare their published percentages directly with this simulator.
+[Apache-2.0](LICENSE)
