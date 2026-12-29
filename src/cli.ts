@@ -18,7 +18,7 @@ const root = resolve(import.meta.dirname, '..');
 const usage = `pnpm bench <command>
 
 Live track: real airline and travel sites, any agent, graded from the browser, stops at payment.
-  live run         --agent FILE [--site all|ID[,ID]] [--runs 3] [--concurrency 1]
+  live run         --agent FILE [--label NAME] [--site all|ID[,ID]] [--runs 3] [--concurrency 1]
                    [--browser anchor|local|cdp] [--anchor-config configs/anchor/stealth.json]
                    [--deadline 1200] [--date YYYY-MM-DD] [--traveller FILE] [--force] [--headed]
   live front-door  [--site all] [--browser ...] [--anchor-config ...]  (opens each start page once, no agent)
@@ -104,6 +104,13 @@ async function live(sub: string, values: Values) {
   }
   if (!values.agent) throw new Error('live run needs --agent FILE, for example examples/agents/reference.json');
   const agent = loadLiveAgent(String(values.agent), root);
+  if (values.label !== undefined) {
+    // One agent file can stand for several rows, for example one model each, when every row has its own name.
+    const label = String(values.label);
+    if (!/^[a-z0-9][a-z0-9._@-]*$/i.test(label))
+      throw new Error('Expected --label to be a short name made of letters, digits, ".", "_", "-" or "@"');
+    agent.name = label;
+  }
   const runs = positiveInt(values.runs, 3, 10, 'runs');
   const deadline = values.deadline === undefined ? undefined : positiveInt(values.deadline, 1200, 3600, 'deadline');
   if (values.date !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(String(values.date))) {
@@ -140,6 +147,7 @@ const LIVE_OPTIONS: Record<string, string[]> = {
   'front-door': ['site', 'browser', 'anchor-config', 'cdp-url', 'concurrency', 'out', 'headed'],
   run: [
     'agent',
+    'label',
     'site',
     'runs',
     'browser',
@@ -161,6 +169,7 @@ async function main() {
     options: {
       help: { type: 'boolean', short: 'h' },
       agent: { type: 'string', multiple: true },
+      label: { type: 'string' },
       task: { type: 'string' },
       runs: { type: 'string' },
       deadline: { type: 'string' },

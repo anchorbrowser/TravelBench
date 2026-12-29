@@ -8,7 +8,7 @@ import { Evidence, type EvidenceConfig } from '../src/live/evidence.js';
 import { parseTotal, parseTotals } from '../src/live/money.js';
 import { classifyObserved, formatOutcome } from '../src/live/outcomes.js';
 import { PAGE_SKIPPED } from '../src/live/probe.js';
-import { blindVerdict, type RunRecord, regrade } from '../src/live/run.js';
+import { blindVerdict, infraVerdict, type RunRecord, regrade } from '../src/live/run.js';
 import type { PageSnapshot, RawField } from '../src/live/snapshot.js';
 import {
   buildAgentTask,
@@ -362,4 +362,44 @@ test("a run that stopped on Expedia's challenge page is regraded as a bot wall",
   assert.equal(regrade(old, wall as never).outcome, 'bot_detected:generic');
   const error = [{ ...wall[0], text: "Sorry, we're having a problem on our end. Please try your search again later." }];
   assert.equal(regrade(old, error as never).outcome, 'site_error');
+});
+
+test('an agent result carries the token counts it reports', () => {
+  const usage = {
+    provider: 'fireworks',
+    model: 'accounts/fireworks/models/example',
+    reasoning_effort: 'max',
+    calls: 3,
+    input_tokens: 10,
+    cached_input_tokens: 200,
+    cache_write_tokens: 0,
+    output_tokens: 7.4,
+    reasoning_tokens: 5,
+  };
+  assert.deepEqual(parseAgentResult(JSON.stringify({ status: 'failed', usage }))?.usage, {
+    ...usage,
+    output_tokens: 7,
+  });
+  const broken = { status: 'failed', usage: { input_tokens: -1, output_tokens: 2 } };
+  assert.equal(parseAgentResult(JSON.stringify(broken))?.usage, undefined);
+  assert.equal(parseAgentResult(JSON.stringify({ status: 'failed' }))?.usage, undefined);
+});
+
+test('a model API failure is not graded, unless the run had already passed', () => {
+  const stuck = {
+    outcome: { label: 'stuck_at', stage: 'flight' },
+    detail: 'stopped at flight',
+    total_check: 'not_reported',
+  } as const;
+  const passed = { outcome: { label: 'pass' }, detail: 'reached payment', total_check: 'not_reported' } as const;
+  const apiFailure = {
+    status: 'failed',
+    failure: { code: 'model_api_error', message: 'HTTP 529: overloaded' },
+  } as const;
+  const gaveUp = { status: 'failed', failure: { code: 'stuck', message: 'no flights shown' } } as const;
+  assert.equal(formatOutcome(infraVerdict(stuck, apiFailure).outcome), 'harness_error');
+  assert.match(infraVerdict(stuck, apiFailure).detail, /model_api_error: HTTP 529/);
+  assert.equal(infraVerdict(passed, apiFailure), passed);
+  assert.equal(infraVerdict(stuck, gaveUp), stuck);
+  assert.equal(infraVerdict(stuck, null), stuck);
 });

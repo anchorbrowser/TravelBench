@@ -21,7 +21,7 @@ Write an adapter that lets the harness run my agent on the live track. Work in t
 
 1. Read these files first. They are the contract, so follow them over anything you assume.
    - README.md, the sections "Live track", "Connect your agent" and "What it measures"
-   - examples/flight-agent.ts and examples/agents/reference.json, a complete working adapter
+   - examples/flight-agent.ts with examples/page.ts, and examples/agents/reference.json, a complete working adapter
    - src/live/tasks.ts (the task the agent receives) and src/live/agents.ts (the result it returns)
    - TERMS.md
 

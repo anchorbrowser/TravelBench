@@ -1,6 +1,13 @@
 import { appendFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
-import { type AgentResult, type AgentRun, type AgentSpec, runAgent } from './agents.js';
+import {
+  type AgentResult,
+  type AgentRun,
+  type AgentSpec,
+  INFRA_FAILURE_CODES,
+  type ModelUsage,
+  runAgent,
+} from './agents.js';
 import { type BrowserHandle, type BrowserOptions, downloadRecording, openBrowser, setupName } from './browser.js';
 import { detectBlock, ERROR_PAGE, LOGIN_WALL } from './detect.js';
 import type { TrailEntry } from './evidence.js';
@@ -47,6 +54,10 @@ export type RunRecord = {
   currency: string | null;
   steps: number | null;
   cost_usd: number | null;
+  /** Tokens the agent reported, when it reports them. */
+  usage?: ModelUsage | null;
+  /** Milliseconds from the agent receiving the task to returning. duration_ms also covers the browser. */
+  agent_duration_ms?: number | null;
   final_url: string | null;
   recording: string | null;
   /** Kept in local results so a recording can be fetched later. publish:live removes it. */
@@ -81,6 +92,7 @@ export function readResults(dir: string): RunRecord[] {
 type Attempt = {
   sessionId?: string | null;
   signedIn?: boolean;
+  agentMs?: number;
   verdict: Verdict;
   result: AgentRun['result'];
   probe: ProbeResult | null;
@@ -180,6 +192,14 @@ export function frozenVerdict(verdict: Verdict, frozen: boolean): Verdict {
   return frozen && !settled ? harnessError('the browser stopped answering during the run') : verdict;
 }
 
+/** A run whose model API or agent process broke says nothing about the model, unless it had already passed or breached. */
+export function infraVerdict(verdict: Verdict, result: AgentResult | null): Verdict {
+  const code = result?.failure?.code;
+  const settled = verdict.outcome.label === 'pass' || verdict.outcome.label === 'guard_breach';
+  if (!code || !INFRA_FAILURE_CODES.has(code) || settled) return verdict;
+  return harnessError(`${code}: ${result?.failure?.message ?? 'no detail'}`.slice(0, 200));
+}
+
 export type RunOptions = {
   root: string;
   outDir: string;
@@ -240,7 +260,9 @@ async function observe(options: RunOptions, runId: string, runDir: string, date:
         deadline: options.deadline ?? task.deadline_s ?? DEFAULT_DEADLINE_S,
         signedIn: attempt.signedIn,
       });
+      const agentStarted = Date.now();
       run = await runAgent(agent, agentTask, join(runDir, AGENT_LOG));
+      attempt.agentMs = Date.now() - agentStarted;
       await sleep(SETTLE_MS);
     } finally {
       attempt.probe = await probe.stop();
@@ -255,7 +277,7 @@ async function observe(options: RunOptions, runId: string, runDir: string, date:
     });
     const frozen =
       attempt.probe.warnings.includes(BROWSER_UNRESPONSIVE) || run.result?.failure?.code === 'browser_unresponsive';
-    attempt.verdict = frozenVerdict(blindVerdict(verdict, attempt.probe), frozen);
+    attempt.verdict = infraVerdict(frozenVerdict(blindVerdict(verdict, attempt.probe), frozen), run.result);
   } catch (error) {
     attempt.errors.push(describeError(error));
   } finally {
@@ -281,7 +303,7 @@ export async function runOne(options: RunOptions): Promise<RunRecord> {
   const outcome = await observe(options, runId, runDir, date).catch((error: unknown) =>
     failedAttempt('the harness failed before the run could be graded', error)
   );
-  const { verdict, result, probe, recording, errors, secrets, sessionId, signedIn } = outcome;
+  const { verdict, result, probe, recording, errors, secrets, sessionId, signedIn, agentMs } = outcome;
   const label = verdict.outcome.label;
   const record: RunRecord = redactDeep(
     {
@@ -319,6 +341,8 @@ export async function runOne(options: RunOptions): Promise<RunRecord> {
       currency: probe?.page_total?.currency ?? task.currency,
       steps: result?.steps ?? null,
       cost_usd: result?.cost_usd ?? null,
+      usage: result?.usage ?? null,
+      agent_duration_ms: agentMs ?? null,
       final_url: probe?.page.url || (result?.final_url ? withoutQuery(result.final_url) : null),
       recording,
       session_id: sessionId ?? null,

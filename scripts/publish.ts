@@ -11,6 +11,7 @@ import { execFileSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
+import { INFRA_FAILURE_CODES } from '../src/live/agents.js';
 import { cellOf, dedupe } from '../src/live/aggregate.js';
 import type { TrailEntry } from '../src/live/evidence.js';
 import type { FrontDoorRecord } from '../src/live/frontdoor.js';
@@ -35,7 +36,16 @@ function slim(record: RunRecord): RunRecord {
     ...record.probe,
     latches: record.probe.latches.map((latch) => ({ ...latch, screenshot: undefined })),
   };
-  return { ...record, probe, session_id: null, errors: record.errors.map((error) => error.slice(0, 200)) };
+  // A model API failure quotes the provider's error text. Published rows keep the code only.
+  const code = record.outcome_detail.split(':')[0];
+  const detail = INFRA_FAILURE_CODES.has(code) ? code : record.outcome_detail;
+  return {
+    ...record,
+    outcome_detail: detail,
+    probe,
+    session_id: null,
+    errors: record.errors.map((error) => error.slice(0, 200)),
+  };
 }
 
 mkdirSync(join(out, 'all-runs'), { recursive: true });
