@@ -1,6 +1,6 @@
 /**
  * What the bundled agents share: the task shape, the tools, the page reader and the prompt.
- * flight-agent.ts and model-agent.ts differ only in how they call a model.
+ * flight-agent.ts and model-agent.ts differ in how they call a model and in how much history they keep.
  */
 import type { Page } from 'playwright';
 

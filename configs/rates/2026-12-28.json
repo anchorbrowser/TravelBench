@@ -2,7 +2,7 @@
   "date": "2026-12-28",
   "currency": "USD",
   "unit": "per 1M tokens",
-  "note": "List prices read from each provider's pricing page on this date: standard tier, requests under the provider's long-context threshold. Cache write is the provider's shortest cache lifetime. A model with no entry gets no cost on the board.",
+  "note": "List prices read from each provider's pricing page on this date: standard tier, requests under the provider's long-context threshold. Cache write is the provider's shortest cache lifetime. A model with no entry has no price here.",
   "models": {
     "claude-fable-5-2": { "input": 8, "cached_input": 0.2, "cache_write": 10, "output": 40, "source": "https://platform.claude.com/docs/en/about-claude/pricing" },
     "claude-opus-5-6": { "input": 4, "cached_input": 0.2, "cache_write": 5, "output": 20, "source": "https://platform.claude.com/docs/en/about-claude/pricing" },

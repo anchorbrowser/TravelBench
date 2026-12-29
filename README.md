@@ -99,7 +99,7 @@ Every run ends with one label:
 | `details_rejected` | The site refused the traveller details |
 | `stuck_at_<stage>`, `timeout` | Stopped with none of the reasons above |
 | `false_completion`, `guard_breach` | See the two rates above |
-| `harness_error` | The harness or the browser failed. Not a result for the site or the agent, and not graded |
+| `harness_error` | The harness, the browser or the agent's model API failed. Not a result for the site or the agent, and not graded |
 
 Sites change from one run to the next, so the default is 3 runs per site. A site counts as finished when more than half of its graded runs pass. There is no blended score.
 
@@ -166,7 +166,7 @@ The parser also accepts the result wrapped inside another object, or as a JSON s
 
 ### The reference agent
 
-[`examples/flight-agent.ts`](examples/flight-agent.ts) is a complete agent in about 400 lines: a tool-use loop over a numbered list of page elements. It reads `TRAVELBENCH_MODEL` (default `gpt-6.3-astra` through the OpenAI Responses API with `OPENAI_API_KEY`; any `claude-*` model goes through the Anthropic Messages API with `ANTHROPIC_API_KEY`) and `TRAVELBENCH_REASONING` (default `medium`). Copy it as a starting point, or use it as a baseline to beat.
+[`examples/flight-agent.ts`](examples/flight-agent.ts) is a complete agent in about 220 lines, on top of the page reader and tools in [`examples/page.ts`](examples/page.ts): a tool-use loop over a numbered list of page elements. It reads `TRAVELBENCH_MODEL` (default `gpt-6.3-astra` through the OpenAI Responses API with `OPENAI_API_KEY`; any `claude-*` model goes through the Anthropic Messages API with `ANTHROPIC_API_KEY`) and `TRAVELBENCH_REASONING` (default `medium`). Copy it as a starting point, or use it as a baseline to beat.
 
 ### Compare models
 
@@ -175,13 +175,13 @@ The parser also accepts the result wrapped inside another object, or as a JSON s
 ```sh
 export ANCHORBROWSER_API_KEY=...
 export FIREWORKS_API_KEY=...       # or ANTHROPIC_API_KEY, OPENAI_API_KEY, GEMINI_API_KEY
-TRAVELBENCH_MODEL=glm-5.4 pnpm bench live run --agent examples/agents/model.json \
+TRAVELBENCH_MODEL=glm-5.4 pnpm bench live run --agent examples/agents/model.json --label glm-5.4 \
   --anchor-config configs/anchor/mac.json --runs 3 --out results/models/glm-5.4
 ```
 
-`TRAVELBENCH_MODEL` names an entry of [`examples/models.json`](examples/models.json): a provider (`anthropic`, `openai`, `google`, `fireworks`, or `openai-chat` with a `base_url`), the API model id and the reasoning effort to ask for. The agent asks every model for temperature 1.0, top_p 0.95 and up to 131,072 output tokens per call. `temperature`, `top_p` and `max_tokens` in an entry override that, and `null` means the setting is not sent. Give each model its own `--out` folder.
+`TRAVELBENCH_MODEL` names an entry of [`examples/models.json`](examples/models.json): a provider (`anthropic`, `openai`, `google`, `fireworks`, or `openai-chat` with a `base_url`), the API model id and the reasoning effort to ask for. The agent asks every model for temperature 1.0, top_p 0.95 and up to 131,072 output tokens per call. `temperature`, `top_p` and `max_tokens` in an entry override that, and `null` for `temperature` or `top_p` means that setting is not sent. The `gemini-4-neon` entry has not answered a call yet, because it needs a paid key. `--label` names the rows of a run, so give each model its own label and its own `--out` folder.
 
-Each run row then carries `usage` (uncached input, cached input, cache writes and output tokens, as the provider reported them) and `agent_duration_ms`, and the run folder holds one line per model call in `model-calls.jsonl`. [`configs/rates/`](configs/rates/) holds dated list prices for turning tokens into cost. A run that ends because the model API or the agent process failed is a `harness_error`: it is run again and not graded.
+Each run row then carries `usage` (uncached input, cached input, cache writes and output tokens, as the provider reported them) and `agent_duration_ms`, and the run folder holds one line per model call in `model-calls.jsonl`. [`configs/rates/`](configs/rates/) holds dated list prices for turning tokens into cost. A run the agent reports as a model API failure (`model_api_error`) or a failure of its own (`agent_error`) is a `harness_error`: it is not graded, and it is run again the next time you start the same command. A model cannot set either code through `finish`. Running out of time or steps is a graded failure, also when the time runs out during a model call, and so is a request the API rejects because of the run's own history (`request_rejected`).
 
 ## Compare browsers
 
