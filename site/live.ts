@@ -4,8 +4,10 @@
 import { execFileSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import type { Board } from '../src/live/board.js';
 import type { RunRecord } from '../src/live/run.js';
 import type { LiveTask } from '../src/live/tasks.js';
+import { modelsSection } from './models.js';
 
 type Run = RunRecord & { shot: string | null };
 type Ending = 'finished' | 'agent' | 'signin' | 'blocked';
@@ -530,6 +532,10 @@ export function writeLiveSite(dist: string) {
 
   const pageTitle = 'TravelBench: which airline sites let a travel agent reach payment';
   const pageBlurb = `One travel agent, ${sites.length} real airline and travel sites, one task: book a one-way flight up to the payment page. Anchor got the agent in at ${inBest.length}${hasLocal ? `, Chromium without Anchor at ${inLocal.length}` : ''}. Every run recorded, nothing booked.`;
+  // The model board is published apart from the browser results, and the page has no section for it until it is.
+  const boardFile = join(repo, 'published', 'models', 'board.json');
+  const board = existsSync(boardFile) ? (JSON.parse(readFileSync(boardFile, 'utf8')) as Board) : null;
+  const models = modelsSection(board, { esc, logo, name, repoUrl: REPO_URL });
   const css = readFileSync(join(here, 'site.css'), 'utf8');
   const js = readFileSync(join(here, 'site.js'), 'utf8').replace(
     'anchorbrowser/commerce-bench',
@@ -557,7 +563,7 @@ export function writeLiveSite(dist: string) {
 <body>
 <header class="top">
   <a class="brand" href="#top"><img src="anchor-mark.png" alt="" width="24" height="24">TravelBench</a>
-  <nav aria-label="Sections"><a href="#setups">Setups</a><a href="#sites">Sites</a><a href="#stopped">Why runs stopped</a><a href="#recordings">Recordings</a><a href="simulation/index.html">Simulator</a><a href="#method">Method</a></nav>
+  <nav aria-label="Sections"><a href="#setups">Setups</a><a href="#sites">Sites</a><a href="#stopped">Why runs stopped</a>${models ? '<a href="#models">Models</a>' : ''}<a href="#recordings">Recordings</a><a href="simulation/index.html">Simulator</a><a href="#method">Method</a></nav>
   <div class="top-end"><button type="button" class="theme" aria-label="Switch between light and dark" data-tip="Switch theme"><svg class="sun" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="3.4"/><path d="M10 2.2v2M10 15.8v2M2.2 10h2M15.8 10h2M4.5 4.5l1.4 1.4M14.1 14.1l1.4 1.4M4.5 15.5l1.4-1.4M14.1 5.9l1.4-1.4"/></svg><svg class="moon" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.6 11.9A7 7 0 0 1 8.1 3.4a7 7 0 1 0 8.5 8.5Z"/></svg></button><a class="gh" href="${REPO_URL}">${agentIcon('github')}<span>GitHub</span></a></div>
 </header>
 <main id="top">
@@ -598,6 +604,7 @@ ${siteRows()}
   <div class="panel-head"><h2>Why runs stopped</h2><p>The ${sites.length - best.finished.length} sites that did not finish, grouped by what ended most of their runs on the best setup.</p></div>
   <ul class="causes">${causes()}</ul>
 </section>
+${models}
 
 <section id="recordings" class="panel">
   <div class="panel-head"><h2>Watch the runs</h2><p>${clips.length} session recordings from Anchor, one passing run per site, unedited. Hover to preview, click to play from the start. Traveller details are placeholders. No card was entered and nothing was booked.</p></div>
