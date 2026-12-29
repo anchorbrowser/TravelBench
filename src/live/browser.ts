@@ -123,7 +123,8 @@ async function launchAnchor(options: BrowserOptions): Promise<BrowserHandle> {
     fetch(`${ANCHOR_API}/v1/sessions`, { method: 'POST', headers, body: JSON.stringify(body) });
   const createWithRetry = async (body: unknown) => {
     let answer = await create(body);
-    for (let tries = 1; answer.status === 429 && tries < RATE_LIMIT_TRIES; tries++) {
+    // 429: the plan's session limit. 503: no machine is free right now, which Mac hardware answers under load.
+    for (let tries = 1; (answer.status === 429 || answer.status === 503) && tries < RATE_LIMIT_TRIES; tries++) {
       await sleep(RATE_LIMIT_WAIT_MS);
       answer = await create(body);
     }
