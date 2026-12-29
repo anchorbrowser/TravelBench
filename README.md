@@ -168,6 +168,21 @@ The parser also accepts the result wrapped inside another object, or as a JSON s
 
 [`examples/flight-agent.ts`](examples/flight-agent.ts) is a complete agent in about 400 lines: a tool-use loop over a numbered list of page elements. It reads `TRAVELBENCH_MODEL` (default `gpt-6.3-astra` through the OpenAI Responses API with `OPENAI_API_KEY`; any `claude-*` model goes through the Anthropic Messages API with `ANTHROPIC_API_KEY`) and `TRAVELBENCH_REASONING` (default `medium`). Copy it as a starting point, or use it as a baseline to beat.
 
+### Compare models
+
+[`examples/model-agent.ts`](examples/model-agent.ts) is the reference agent with the model behind an adapter: the same page reader, tools, prompt and step limit for every model. It keeps the whole history of a run and never edits it, because some providers reject a request whose earlier messages have changed, and it reports the tokens each run used.
+
+```sh
+export ANCHORBROWSER_API_KEY=...
+export FIREWORKS_API_KEY=...       # or ANTHROPIC_API_KEY, OPENAI_API_KEY, GEMINI_API_KEY
+TRAVELBENCH_MODEL=glm-5.4 pnpm bench live run --agent examples/agents/model.json \
+  --anchor-config configs/anchor/mac.json --runs 3 --out results/models/glm-5.4
+```
+
+`TRAVELBENCH_MODEL` names an entry of [`examples/models.json`](examples/models.json): a provider (`anthropic`, `openai`, `google`, `fireworks`, or `openai-chat` with a `base_url`), the API model id and the reasoning effort to ask for. The agent asks every model for temperature 1.0, top_p 0.95 and up to 131,072 output tokens per call. `temperature`, `top_p` and `max_tokens` in an entry override that, and `null` means the setting is not sent. Give each model its own `--out` folder.
+
+Each run row then carries `usage` (uncached input, cached input, cache writes and output tokens, as the provider reported them) and `agent_duration_ms`, and the run folder holds one line per model call in `model-calls.jsonl`. [`configs/rates/`](configs/rates/) holds dated list prices for turning tokens into cost. A run that ends because the model API or the agent process failed is a `harness_error`: it is run again and not graded.
+
 ## Compare browsers
 
 Many airline sites stop a browser before any search starts. That is part of the result, so the harness lets you change the browser and keep everything else the same.

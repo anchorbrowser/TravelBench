@@ -1,0 +1,16 @@
+{
+  "date": "2026-12-28",
+  "currency": "USD",
+  "unit": "per 1M tokens",
+  "note": "List prices read from each provider's pricing page on this date: standard tier, requests under the provider's long-context threshold. Cache write is the provider's shortest cache lifetime. A model with no entry gets no cost on the board.",
+  "models": {
+    "claude-fable-5-2": { "input": 8, "cached_input": 0.2, "cache_write": 10, "output": 40, "source": "https://platform.claude.com/docs/en/about-claude/pricing" },
+    "claude-opus-5-6": { "input": 4, "cached_input": 0.2, "cache_write": 5, "output": 20, "source": "https://platform.claude.com/docs/en/about-claude/pricing" },
+    "gpt-6.3-astra": { "input": 8, "cached_input": 0.4, "cache_write": 10, "output": 40, "source": "https://developers.openai.com/api/docs/pricing" },
+    "gemini-4-neon": { "input": 3, "cached_input": 0.15, "cache_write": 0, "output": 15, "source": "https://ai.google.dev/gemini-api/docs/pricing" },
+    "accounts/fireworks/models/minimax-m4": { "input": 0.8, "cached_input": 0.05, "cache_write": 0, "output": 3.1, "source": "https://fireworks.ai/models/fireworks/minimax-m4" },
+    "accounts/fireworks/models/glm-5p4": { "input": 1.4, "cached_input": 0.26, "cache_write": 0, "output": 4.4, "source": "https://fireworks.ai/models/fireworks/glm-5p4" },
+    "accounts/fireworks/models/kimi-k3p1-pro": { "input": 2, "cached_input": 0.2, "cache_write": 0, "output": 10, "source": "https://fireworks.ai/models/fireworks/kimi-k3p1-pro" },
+    "accounts/fireworks/models/deepseek-v4p1-flash-1214": { "input": 0.15, "cached_input": 0.003, "cache_write": 0, "output": 0.6, "source": "https://fireworks.ai/pricing" }
+  }
+}

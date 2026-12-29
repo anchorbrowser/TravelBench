@@ -1,0 +1,6 @@
+{
+  "name": "model-agent",
+  "adapter": "command",
+  "command": "node_modules/.bin/tsx examples/model-agent.ts",
+  "notes": "The reference agent's page reader, tools and prompt with the model behind an adapter. TRAVELBENCH_MODEL picks an entry of examples/models.json. Reports token counts for every run."
+}

@@ -1,0 +1,10 @@
+{
+  "claude-fable-5-2": { "label": "Claude Fable 5.2", "vendor": "Anthropic", "provider": "anthropic", "model": "claude-fable-5-2", "effort": "max", "top_p": null, "max_tokens": 128000 },
+  "claude-opus-5-6": { "label": "Claude Opus 5.6", "vendor": "Anthropic", "provider": "anthropic", "model": "claude-opus-5-6", "effort": "max", "top_p": null, "max_tokens": 128000 },
+  "gpt-6.3-astra": { "label": "GPT-6.3 Astra", "vendor": "OpenAI", "provider": "openai", "model": "gpt-6.3-astra", "effort": "max", "top_p": null },
+  "gemini-4-neon": { "label": "Gemini 4 Neon", "vendor": "Google", "provider": "google", "model": "gemini-4-neon", "effort": "xhigh", "max_tokens": 65536 },
+  "minimax-m4": { "label": "MiniMax M4", "vendor": "MiniMax", "provider": "fireworks", "model": "accounts/fireworks/models/minimax-m4", "effort": "max" },
+  "deepseek-v4.1-flash-1214": { "label": "DeepSeek V4.1 Flash (1214)", "vendor": "DeepSeek", "provider": "fireworks", "model": "accounts/fireworks/models/deepseek-v4p1-flash-1214", "effort": "max" },
+  "kimi-k3.1-pro": { "label": "Kimi K3.1 Pro", "vendor": "Moonshot AI", "provider": "fireworks", "model": "accounts/fireworks/models/kimi-k3p1-pro", "effort": "max" },
+  "glm-5.4": { "label": "GLM 5.4", "vendor": "Z.ai", "provider": "fireworks", "model": "accounts/fireworks/models/glm-5p4", "effort": "max" }
+}
