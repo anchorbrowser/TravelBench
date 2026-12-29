@@ -170,7 +170,7 @@ a.dot::after{content:'';position:absolute;inset:-6px;border-radius:50%}
 .c-end small{margin-top:5px}
 .foot{margin-top:12px;font-size:13.5px;color:var(--muted);max-width:90ch}
 
-.causes{background:var(--paper);border-radius:16px;box-shadow:0 0 0 1px var(--line);padding:6px 24px}
+.causes,.m-rows{background:var(--paper);border-radius:16px;box-shadow:0 0 0 1px var(--line);padding:6px 24px}
 .causes>li{display:grid;grid-template-columns:230px 56px 180px minmax(0,1fr);gap:20px;align-items:start;padding:20px 0}
 .causes>li+li{border-top:1px solid var(--line)}
 .cause strong{display:block;font-weight:600;line-height:1.3}
@@ -250,7 +250,7 @@ footer a{color:inherit}
   .copy,.star{width:100%;justify-content:center}
   .picks h2{font-size:27px}.panel-head h2{font-size:29px}
   .panel{margin-top:56px}
-  .bars,.causes{padding-left:16px;padding-right:16px}
+  .bars,.causes,.m-rows{padding-left:16px;padding-right:16px}
   .receipt{max-width:none;width:100%;transform:rotate(.6deg)}
   .evgrid{grid-template-columns:1fr}
   .meta div{padding-right:18px;margin-right:18px}
@@ -293,22 +293,22 @@ footer a{color:inherit}
 .plot .grid{stroke:var(--line);stroke-width:1}
 .plot .tick{fill:var(--muted);font:500 11.5px var(--mono)}
 .plot .axis{fill:var(--ink2);font:500 12.5px var(--sans)}
-.plot .whisker{stroke:var(--in);stroke-width:2;stroke-linecap:round}
+.plot .whisker{stroke:color-mix(in srgb,var(--finished) 75%,var(--paper));stroke-width:2;stroke-linecap:round}
+.plot .lead{stroke:var(--finished);stroke-width:1.5}
 .plot .point{outline:none;cursor:default}
 .plot .point circle{fill:var(--finished);stroke:var(--paper);stroke-width:2}
-.plot .point.open circle{fill:var(--paper);stroke:var(--finished)}
+.plot .point.open .tag{fill:var(--paper);stroke:var(--finished)}
 .plot .point.open text{fill:var(--finished-ink)}
-.plot .point text{fill:#fff;font:600 11.5px var(--mono);pointer-events:none}
-.plot .point:focus-visible circle{stroke:var(--link);stroke-width:3}
+.plot .point text{fill:var(--paper);font:600 11.5px var(--mono);pointer-events:none}
+.plot .point:focus-visible .tag{stroke:var(--link);stroke-width:3}
 .plot figcaption{margin-top:auto;padding-top:10px;font-size:13.5px;color:var(--muted)}
-.m-rows{background:var(--paper);border-radius:16px;box-shadow:0 0 0 1px var(--line);padding:6px 24px}
 .m-row{display:grid;grid-template-columns:minmax(104px,1.25fr) 84px minmax(56px,1fr) 64px 52px;gap:12px;align-items:center;padding:13px 0}
 .m-row+.m-row{border-top:1px solid var(--line)}
 .m-head{padding:12px 0 10px;font:500 13px var(--sans);color:var(--muted)}
 .m-name{display:flex;align-items:flex-start;gap:10px}
-.m-n{flex:none;display:grid;place-items:center;width:20px;height:20px;margin-top:1px;border-radius:50%;background:var(--finished);color:#fff;font:600 11.5px var(--mono);font-style:normal}
+.m-n{flex:none;display:grid;place-items:center;width:20px;height:20px;margin-top:1px;border-radius:50%;background:var(--finished);color:var(--paper);font:600 11.5px var(--mono);font-style:normal}
+.m-n.open{background:none;box-shadow:inset 0 0 0 1.5px var(--finished);color:var(--finished-ink)}
 .m-name strong{display:block;font-weight:600;line-height:1.25}
-.m-gap{display:inline-block;margin-top:6px;font-size:12px;font-weight:600;line-height:1;padding:4px 8px;border-radius:999px;background:var(--agent-bg);color:var(--agent-ink)}
 .m-score b{display:block;font:600 22px/1.15 var(--mono);font-variant-numeric:tabular-nums;color:var(--finished-ink)}
 .m-score small,.m-num small{font-size:12.5px;white-space:nowrap}
 .m-num small{display:none}
@@ -319,18 +319,15 @@ footer a{color:inherit}
 .m-ci::before{left:0}.m-ci::after{right:0}
 .m-num b{display:block;font:500 15px/1.3 var(--mono);font-variant-numeric:tabular-nums}
 .g-title{margin:28px 0 12px;font:600 15.5px var(--sans)}
-.g-scroll{overflow-x:auto;background:var(--paper);border-radius:16px;box-shadow:0 0 0 1px var(--line);padding:14px 24px 16px}
+.g-scroll{padding:14px 24px 16px}
 .g-grid{display:grid;gap:6px;min-width:max-content}
 .g-row{display:grid;grid-template-columns:190px repeat(var(--sites),24px);gap:4px;align-items:center}
 .g-name{position:sticky;left:0;z-index:1;padding-right:8px;background:var(--paper);font-size:14px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .g-head .g-name{font:500 13px var(--sans);color:var(--muted)}
-.g-site{display:grid;place-items:center;width:24px;height:24px}
-.g-cell{display:block;width:24px;height:18px;border-radius:5px}
-.g-cell.p3{background:var(--finished)}
-.g-cell.p2{background:var(--in)}
-.g-cell.p1{background:var(--signin) repeating-linear-gradient(135deg,transparent 0 4px,rgb(0 0 0/.16) 4px 5.5px)}
-.g-cell.p0{background:var(--track);box-shadow:inset 0 0 0 1.5px var(--line2)}
-.g-cell.none{background:none;border:1.5px dashed var(--line2)}
+.g-site{position:relative;display:grid;place-items:center;width:24px;height:24px}
+.g-cell{position:relative;display:block;width:24px;height:18px;border-radius:5px;background:linear-gradient(to top,var(--finished) calc(var(--pass,0)*100%),var(--track) 0);box-shadow:inset 0 0 0 1.5px var(--line2)}
+.g-cell.full{box-shadow:none}
+.g-cell.none{background:none;box-shadow:none;border:1.5px dashed var(--line2)}
 .g-legend{margin:12px 0 0}
 .g-legend .g-cell{width:18px;height:12px;border-radius:4px}
 .m-note{margin-top:12px;font-size:13.5px;color:var(--muted);max-width:104ch}
@@ -340,8 +337,7 @@ footer a{color:inherit}
 @media (max-width:640px){
   .plot{padding:12px 10px 10px}
   .plot .wide{display:none}.plot .narrow{display:block}
-  .m-rows{padding:2px 16px}
-  .m-head{display:none}
+  .m-head{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%)}
   .m-row{grid-template-columns:minmax(0,1fr) auto auto;gap:7px 16px;padding:12px 0}
   .m-name{grid-column:1/3}
   .m-score{grid-column:3;grid-row:1;text-align:right}

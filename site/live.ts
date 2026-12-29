@@ -3,11 +3,10 @@
  */
 import { execFileSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
-import type { Board } from '../src/live/board.js';
+import { basename, join } from 'node:path';
 import type { RunRecord } from '../src/live/run.js';
 import type { LiveTask } from '../src/live/tasks.js';
-import { modelsSection } from './models.js';
+import { day, modelsSection } from './models.js';
 
 type Run = RunRecord & { shot: string | null };
 type Ending = 'finished' | 'agent' | 'signin' | 'blocked';
@@ -219,12 +218,7 @@ export function liveModel() {
   const rescued = inBest.filter((site) => local.blocked.includes(site));
   // The page compares with Chromium without Anchor only when that baseline was published.
   const hasLocal = Object.keys(sets.local).length > 0;
-  const date = new Date(`${index.date}T00:00:00Z`).toLocaleDateString('en-GB', {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-    timeZone: 'UTC',
-  });
+  const date = day(`${index.date}T00:00:00Z`);
   const name = (site: string) => tasks[site]?.name ?? site;
   const route = (site: string) => (tasks[site] ? `${tasks[site].trip.from} → ${tasks[site].trip.to}` : '');
   return {
@@ -534,8 +528,22 @@ export function writeLiveSite(dist: string) {
   const pageBlurb = `One travel agent, ${sites.length} real airline and travel sites, one task: book a one-way flight up to the payment page. Anchor got the agent in at ${inBest.length}${hasLocal ? `, Chromium without Anchor at ${inLocal.length}` : ''}. Every run recorded, nothing booked.`;
   // The model board is published apart from the browser results, and the page has no section for it until it is.
   const boardFile = join(repo, 'published', 'models', 'board.json');
-  const board = existsSync(boardFile) ? (JSON.parse(readFileSync(boardFile, 'utf8')) as Board) : null;
-  const models = modelsSection(board, { esc, logo, name, repoUrl: REPO_URL });
+  const modelBoard = (): unknown => {
+    if (!existsSync(boardFile)) return null;
+    try {
+      return JSON.parse(readFileSync(boardFile, 'utf8'));
+    } catch (error) {
+      throw new Error(`published/models/board.json is not valid JSON: ${(error as Error).message}`);
+    }
+  };
+  // An Anchor setup is named after its session settings file. The page says what is in the ones this repository has.
+  const sessionConfig = (setup: string) => {
+    const path = `configs/anchor/${basename(setup.replace(/^anchor-/, ''))}.json`;
+    if (!setup.startsWith('anchor-') || !existsSync(join(repo, path))) return null;
+    const settings = JSON.parse(readFileSync(join(repo, path), 'utf8')) as { session?: { hardware?: string } };
+    return { path, hardware: settings.session?.hardware ?? null };
+  };
+  const models = modelsSection(modelBoard(), { esc, logo, name, sessionConfig, repoUrl: REPO_URL });
   const css = readFileSync(join(here, 'site.css'), 'utf8');
   const js = readFileSync(join(here, 'site.js'), 'utf8').replace(
     'anchorbrowser/commerce-bench',
@@ -618,7 +626,7 @@ ${doorTable()}
 <section id="method" class="panel method">
   <div class="panel-head"><h2>How to read this</h2></div>
   <div class="cols">
-    <div><h3>What ran</h3><p>The bundled reference agent, a small tool-use loop on ${esc(methodModel)}, with the same grader for every row. It is an example, not a tuned travel agent. Bring your own with the prompt above.</p></div>
+    <div><h3>What ran</h3><p>The bundled reference agent, a small tool-use loop on ${esc(methodModel)}, with the same grader for every row. It is an example, not a tuned travel agent. Bring your own with the prompt above.${models ? ' The Models section ran the bundled model agent instead, which puts each model behind the same loop and tools.' : ''}</p></div>
     <div><h3>What counts</h3><p>A second, read-only connection to the browser grades each run: flight list, fare chosen, traveller form, details accepted, payment page. The agent's claim is checked against it. Card and booking requests are blocked at the network, and typing a card or ID number fails the run.</p></div>
     <div><h3>What to hold back</h3><p>Three runs per site per setup is a small sample, and fares and sites change between runs. The best setup is picked after the runs, so it shows what to use, not one configuration tested everywhere. Runs where the browser itself failed are not graded.</p></div>
   </div>
@@ -629,7 +637,7 @@ ${doorTable()}
     <div class="foot-brand"><a class="brand" href="#top">TravelBench</a><p>An open harness for testing travel agents on real airline sites. Built by <a href="https://anchorbrowser.io/">Anchor Browser</a>, the cloud browser for AI agents. Sister of <a href="https://commerce.assistantanalysis.com/">Commerce Bench</a>.</p></div>
     <nav class="foot-social" aria-label="Follow Anchor"><span>Follow Anchor</span><a href="https://x.com/AnchorBrowser">${agentIcon('x')}X</a><a href="https://www.linkedin.com/company/anchorbrowser/">${agentIcon('linkedin')}LinkedIn</a><a href="https://github.com/anchorbrowser">${agentIcon('github')}GitHub</a></nav>
   </div>
-  <div class="foot-legal"><span>\u00a9 ${index.date.slice(0, 4)} <a href="https://anchorbrowser.io/">Anchor Browser</a>. Code under Apache-2.0.</span><a href="${REPO_URL}/tree/main/published/live">Every run row is in the repository</a></div>
+  <div class="foot-legal"><span>\u00a9 ${index.date.slice(0, 4)} <a href="https://anchorbrowser.io/">Anchor Browser</a>. Code under Apache-2.0.</span><a href="${REPO_URL}/tree/main/published/live">${models ? 'Every run row of the browser results is in the repository' : 'Every run row is in the repository'}</a></div>
 </footer>
 <div class="tip" role="tooltip" hidden></div>
 <script src="site.js"></script>
