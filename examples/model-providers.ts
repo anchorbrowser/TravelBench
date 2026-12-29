@@ -72,6 +72,14 @@ export class ModelApiError extends Error {
   }
 }
 
+// The run's own time limit ended a model call. The API did nothing wrong, so the run is a timeout.
+export class DeadlineError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'DeadlineError';
+  }
+}
+
 const RETRY_STATUS = new Set([408, 409, 425, 429, 500, 502, 503, 504, 520, 522, 524, 529]);
 const BACKOFF_MS = [2_000, 5_000, 12_000, 25_000, 45_000];
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
@@ -112,14 +120,18 @@ async function post(
   body: unknown,
   options: ChatOptions
 ): Promise<Record<string, any>> {
-  let lastError = new ModelApiError('The model API was not called.');
+  let lastError: ModelApiError | null = null;
   for (let attempt = 0; attempt <= BACKOFF_MS.length; attempt++) {
     const left = options.deadline - Date.now();
-    if (left < 5_000)
+    if (left < 5_000) {
+      if (!lastError) throw new DeadlineError('No time left for another model call.');
       throw new ModelApiError(
-        `Ran out of time before the model API answered. Last error: ${lastError.message}`,
+        `Ran out of time while the model API kept failing. Last error: ${lastError.message}`,
         lastError.status
       );
+    }
+    // A call that can only be cut short by the run's deadline is the run's timeout, not an API failure.
+    const cutByDeadline = left < options.callTimeoutMs;
     let retryAfterMs = 0;
     try {
       const response = await fetch(url, {
@@ -143,12 +155,19 @@ async function post(
       }
     } catch (error) {
       if (error instanceof ModelApiError && error.status !== null && !RETRY_STATUS.has(error.status)) throw error;
+      const timedOut = error instanceof Error && (error.name === 'TimeoutError' || error.name === 'AbortError');
+      if (timedOut && cutByDeadline && !lastError)
+        throw new DeadlineError('The run ran out of time during a model call.');
       if (!(error instanceof ModelApiError))
         lastError = new ModelApiError(`Request failed: ${String(error).split('\n')[0].slice(0, 200)}`);
     }
-    if (attempt < BACKOFF_MS.length) await sleep(Math.max(BACKOFF_MS[attempt], retryAfterMs));
+    if (attempt < BACKOFF_MS.length) {
+      const wait = Math.max(BACKOFF_MS[attempt], retryAfterMs);
+      if (Date.now() + wait > options.deadline - 5_000) break;
+      await sleep(wait);
+    }
   }
-  throw lastError;
+  throw lastError ?? new ModelApiError('The model API was not called.');
 }
 
 abstract class BaseChat implements Chat {
@@ -308,15 +327,19 @@ class OpenAIResponsesChat extends BaseChat {
       .filter((item) => item.type === 'message')
       .flatMap((item) => (Array.isArray(item.content) ? item.content : []));
     const refusal = parts.find((part: Record<string, any>) => part.type === 'refusal');
+    const calls = output
+      .filter((item) => item.type === 'function_call')
+      .map((item) => ({ id: String(item.call_id), name: String(item.name), input: parseArguments(item.arguments) }));
     return {
-      calls: output
-        .filter((item) => item.type === 'function_call')
-        .map((item) => ({ id: String(item.call_id), name: String(item.name), input: parseArguments(item.arguments) })),
+      calls,
       text: parts
         .filter((part: Record<string, any>) => part.type === 'output_text')
         .map((part: Record<string, any>) => part.text)
         .join('\n'),
-      refused: refusal ? String(refusal.refusal ?? 'The model declined the request.').slice(0, 200) : null,
+      refused:
+        refusal && calls.length === 0
+          ? String(refusal.refusal ?? 'The model declined the request.').slice(0, 200)
+          : null,
     };
   }
 
