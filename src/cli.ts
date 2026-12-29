@@ -3,11 +3,13 @@ import { dirname, join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { goal, type Result } from './grader.js';
 import { loadAgent as loadLiveAgent } from './live/agents.js';
+import { type ModelMeta, type RateCard, writeBoard } from './live/board.js';
 import type { BrowserBackend, BrowserOptions } from './live/browser.js';
 import { frontDoor, writeFrontDoorSummary } from './live/frontdoor.js';
 import { writeLiveReport } from './live/report.js';
 import { backfillRecordings, readResults, runAll } from './live/run.js';
 import { buildGoal, departureDate, loadTasks } from './live/tasks.js';
+import { readJson } from './live/util.js';
 import { writeReport } from './report.js';
 import { type Agent, agentSchema, builtin, errorMessage, run } from './run.js';
 import { selftest } from './selftest.js';
@@ -23,6 +25,8 @@ Live track: real airline and travel sites, any agent, graded from the browser, s
                    [--deadline 1200] [--date YYYY-MM-DD] [--traveller FILE] [--force] [--headed]
   live front-door  [--site all] [--browser ...] [--anchor-config ...]  (opens each start page once, no agent)
   live report      --in DIR[,DIR] --out DIR
+  live board       --in DIR[,DIR] --out DIR [--models FILE] [--rates FILE] [--runs 3]
+                   (one row per model: score, interval, tokens, cost and time)
   live recordings  --in DIR[,DIR]  (fetch Anchor recordings a run could not save)
   live validate    List the live tasks and their next departure dates
 
@@ -93,6 +97,31 @@ async function live(sub: string, values: Values) {
     console.log(`${board.setups.length} agent setups · ${join(out, 'report.html')}`);
     return;
   }
+  if (sub === 'board') {
+    if (!inputs.length || !values.out) throw new Error('live board needs --in DIR[,DIR] and --out DIR');
+    const { board, files } = writeBoard(
+      inputs.map((dir) => resolve(dir)),
+      resolve(String(values.out)),
+      {
+        tasks: loadTasks(root).map((task) => task.id),
+        runs: values.runs === undefined ? undefined : positiveInt(values.runs, 3, 10, 'runs'),
+        models:
+          values.models === undefined ? undefined : readJson<Record<string, ModelMeta>>(resolve(String(values.models))),
+        rates: values.rates === undefined ? undefined : readJson<RateCard>(resolve(String(values.rates))),
+      }
+    );
+    for (const row of board.rows) {
+      const interval = row.ci95 ? ` (95% ${row.ci95[0]} to ${row.ci95[1]})` : '';
+      const gaps = row.complete
+        ? ''
+        : `, incomplete: ${row.excluded_harness_errors} harness errors, ${row.missing} missing`;
+      console.log(
+        `${row.rank}. ${row.label}: ${row.score}${interval}, $${row.cost_per_task_usd}/task, ${row.duration_s?.mean}s/task${gaps}`
+      );
+    }
+    console.log(Object.values(files).join('\n'));
+    return;
+  }
   const tasks = loadTasks(root, values.site === undefined ? 'all' : String(values.site));
   const browser = liveBrowser(values);
   const concurrency = positiveInt(values.concurrency, 1, 10, 'concurrency');
@@ -143,6 +172,7 @@ async function live(sub: string, values: Values) {
 const LIVE_OPTIONS: Record<string, string[]> = {
   validate: [],
   report: ['in', 'out'],
+  board: ['in', 'out', 'models', 'rates', 'runs'],
   recordings: ['in'],
   'front-door': ['site', 'browser', 'anchor-config', 'cdp-url', 'concurrency', 'out', 'headed'],
   run: [
@@ -184,6 +214,8 @@ async function main() {
       force: { type: 'boolean' },
       headed: { type: 'boolean' },
       in: { type: 'string' },
+      models: { type: 'string' },
+      rates: { type: 'string' },
       out: { type: 'string' },
     },
   });
