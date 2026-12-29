@@ -5,7 +5,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { ModelUsage } from './agents.js';
-import { type RunRecord, readResults, runKey } from './run.js';
+import { type RunRecord, readResults } from './run.js';
 import { median, nowIso } from './util.js';
 
 export type Rate = { input: number; cached_input: number; cache_write: number; output: number; source?: string };
@@ -40,7 +40,8 @@ export type BoardRun = {
 };
 
 export type BoardRow = {
-  rank: number;
+  /** The place among the rows whose score covers every task. Null for a row that has a task with no graded run. */
+  rank: number | null;
   agent: string;
   label: string;
   vendor: string | null;
@@ -49,6 +50,8 @@ export type BoardRow = {
   reasoning_effort: string | null;
   browser: string;
   tasks: number;
+  /** Tasks with at least one graded run. The score is a mean over these. */
+  tasks_graded: number;
   runs: number;
   complete: boolean;
   score: number | null;
@@ -90,6 +93,8 @@ export type Board = {
 
 export type BoardOptions = {
   records: RunRecord[];
+  /** Keep the runs of this browser setup only. Needed when the results hold more than one. */
+  setup?: string;
   tasks?: string[];
   runs?: number;
   rates?: RateCard;
@@ -100,7 +105,7 @@ export type BoardOptions = {
 
 const HARNESS_ERROR = 'harness_error';
 const SCORING =
-  'A task passes when the probe records the stop stage and the agent claim matches the evidence. A run score is passes over graded tasks for one attempt number. The score is the mean over tasks of the pass share each task has across its runs, which is the mean of the run scores when every run is complete. Runs labelled harness_error are left out and rerun. The standard error and the 95% interval are over tasks: each task counts once, with its pass share across runs.';
+  'A task passes when the probe records the stop stage and the agent claim matches the evidence. A run score is passes over graded tasks for one attempt number. The score is the mean over tasks of the pass share each task has across its runs, which is the mean of the run scores when every run is complete. Runs labelled harness_error are left out and rerun. A task with no graded run is left out of the mean, and a row with such a task is listed after the others and gets no rank, because its score covers fewer tasks. The standard error and the 95% interval are over tasks: each task counts once, with its pass share across runs.';
 
 const round = (value: number, digits: number) => Math.round(value * 10 ** digits) / 10 ** digits;
 /** The mean of a list that is known to hold at least one value. */
@@ -158,6 +163,21 @@ export function costOf(usage: ModelUsage, rate: Rate): number {
   );
 }
 
+const PRICES = ['input', 'cached_input', 'cache_write', 'output'] as const;
+
+/** A rate with a price missing would put NaN on the board, so the card is checked before it is used. */
+export function checkRates(card: RateCard): RateCard {
+  for (const [model, rate] of Object.entries(card.models ?? {})) {
+    const missing = PRICES.filter(
+      (price) => typeof rate?.[price] !== 'number' || !Number.isFinite(rate[price]) || rate[price] < 0
+    );
+    if (missing.length) {
+      throw new Error(`The rate for ${model} needs a price of zero or more for ${missing.join(', ')}.`);
+    }
+  }
+  return card;
+}
+
 function tokenMeans(usages: ModelUsage[]): TokenMeans | null {
   if (usages.length === 0) return null;
   const rounded = (pick: (usage: ModelUsage) => number) => Math.round(average(usages.map(pick)));
@@ -190,14 +210,35 @@ function rowOf(
   runs: number,
   options: BoardOptions
 ): Omit<BoardRow, 'rank'> {
+  // A row is one model in one browser setup. The same label on two setups would count a task and attempt twice.
+  const setups = [...new Set(all.map((record) => record.setup))].sort();
+  if (setups.length > 1) {
+    throw new Error(
+      `${agent} has runs on ${setups.length} browser setups (${setups.join(', ')}). The board holds the browser still: pass --setup to pick one.`
+    );
+  }
+  // The latest run of a task and attempt stands, by start time, whatever order the result folders were given in.
+  // Rows that started at the same moment keep their order, so a row added later to a file replaces the one before it.
+  const byStart = [...all].sort((a, b) => (a.started_at < b.started_at ? -1 : a.started_at > b.started_at ? 1 : 0));
   const latest = new Map<string, RunRecord>();
-  for (const record of all) latest.set(runKey(record), record);
+  for (const record of byStart) latest.set(`${record.task_id}|${record.attempt}`, record);
   const wanted = new Set(tasks);
   const kept = [...latest.values()].filter((record) => wanted.has(record.task_id) && record.attempt <= runs);
   const graded = kept.filter((record) => record.outcome !== HARNESS_ERROR);
   const meta = options.models?.[agent] ?? {};
   const usages = usagesOf(graded);
-  const rate = options.rates?.models[meta.rate ?? meta.model ?? usages[0]?.model ?? agent] ?? null;
+  // A row is one model. Runs of two models under one label, or a label the models file gives to another model,
+  // would put one model's name and price on the other's runs.
+  const used = [...new Set(usages.map((usage) => usage.model).filter((model): model is string => Boolean(model)))];
+  if (used.length > 1) {
+    throw new Error(
+      `${agent} holds runs of ${used.length} models (${used.join(', ')}). Give each model its own label with --label.`
+    );
+  }
+  if (meta.model && used.length === 1 && used[0] !== meta.model) {
+    throw new Error(`${agent} is ${meta.model} in the models file, but its runs used ${used[0]}.`);
+  }
+  const rate = options.rates?.models[meta.rate ?? meta.model ?? used[0] ?? agent] ?? null;
 
   const perRun: BoardRun[] = [];
   for (let run = 1; run <= runs; run++) {
@@ -240,8 +281,9 @@ function rowOf(
     provider: meta.provider ?? usages[0]?.provider ?? null,
     model: meta.model ?? usages[0]?.model ?? null,
     reasoning_effort: meta.effort ?? usages[0]?.reasoning_effort ?? null,
-    browser: [...new Set(kept.map((record) => record.setup))].join('+'),
+    browser: setups[0] ?? '',
     tasks: tasks.length,
+    tasks_graded: shares.length,
     runs,
     complete: graded.length === tasks.length * runs,
     score: shares.length ? round(100 * average(shares), 2) : null,
@@ -285,15 +327,20 @@ function rowOf(
   };
 }
 
+/** Scores compare only when they cover the same tasks, so only these rows are ranked. */
+const coversAll = (row: Omit<BoardRow, 'rank'>) => row.tasks > 0 && row.tasks_graded === row.tasks;
+
 export function buildBoard(options: BoardOptions): Board {
-  const agents = [...new Set(options.records.map((record) => record.agent))];
-  const tasks = options.tasks ?? [...new Set(options.records.map((record) => record.task_id))].sort();
-  const runs = options.runs ?? Math.max(0, ...options.records.map((record) => record.attempt));
+  if (options.rates) checkRates(options.rates);
+  const records = options.setup ? options.records.filter((record) => record.setup === options.setup) : options.records;
+  const agents = [...new Set(records.map((record) => record.agent))];
+  const tasks = options.tasks ?? [...new Set(records.map((record) => record.task_id))].sort();
+  const runs = options.runs ?? Math.max(0, ...records.map((record) => record.attempt));
   const rows = agents
     .map((agent) =>
       rowOf(
         agent,
-        options.records.filter((record) => record.agent === agent),
+        records.filter((record) => record.agent === agent),
         tasks,
         runs,
         options
@@ -301,11 +348,12 @@ export function buildBoard(options: BoardOptions): Board {
     )
     .sort(
       (a, b) =>
+        Number(coversAll(b)) - Number(coversAll(a)) ||
         (b.score ?? -1) - (a.score ?? -1) ||
         (a.cost_per_task_usd ?? Infinity) - (b.cost_per_task_usd ?? Infinity) ||
         a.agent.localeCompare(b.agent)
     )
-    .map((row, index) => ({ rank: index + 1, ...row }));
+    .map((row, index) => ({ rank: coversAll(row) ? index + 1 : null, ...row }));
   const { date, currency, unit, note } = options.rates ?? ({} as Partial<RateCard>);
   return {
     schema_version: '0.1',
@@ -339,6 +387,7 @@ export function boardCsv(board: Board): string {
     'ci95_high',
     'per_run_scores',
     'tasks',
+    'graded_tasks',
     'runs',
     'graded_attempts',
     'passed_attempts',
@@ -377,6 +426,7 @@ export function boardCsv(board: Board): string {
       row.ci95?.[1],
       row.per_run_scores.map((score) => score ?? '').join('|'),
       row.tasks,
+      row.tasks_graded,
       row.runs,
       row.graded,
       row.passed,
@@ -452,9 +502,13 @@ export function tasksCsv(board: Board): string {
 }
 
 export function writeBoard(inputs: string[], outDir: string, options: Omit<BoardOptions, 'records'> = {}) {
-  const records = inputs.flatMap((dir) => readResults(dir));
-  if (records.length === 0) throw new Error(`No results found in ${inputs.join(', ')}`);
+  const records = inputs.flatMap((dir) => {
+    const found = readResults(dir);
+    if (found.length === 0) throw new Error(`No results found in ${dir}`);
+    return found;
+  });
   const board = buildBoard({ ...options, records });
+  if (board.rows.length === 0) throw new Error(`No results for the setup ${options.setup} in ${inputs.join(', ')}`);
   mkdirSync(outDir, { recursive: true });
   const files = {
     json: join(outDir, 'board.json'),

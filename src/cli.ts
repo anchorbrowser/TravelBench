@@ -25,8 +25,9 @@ Live track: real airline and travel sites, any agent, graded from the browser, s
                    [--deadline 1200] [--date YYYY-MM-DD] [--traveller FILE] [--force] [--headed]
   live front-door  [--site all] [--browser ...] [--anchor-config ...]  (opens each start page once, no agent)
   live report      --in DIR[,DIR] --out DIR
-  live board       --in DIR[,DIR] --out DIR [--models FILE] [--rates FILE] [--runs 3]
-                   (one row per model: score, interval, tokens, cost and time)
+  live board       --in DIR[,DIR] --out DIR [--models FILE] [--rates FILE] [--runs N] [--setup NAME]
+                   (one row per model: score, interval, tokens, cost and time. --runs defaults to the
+                   most runs seen. --setup picks one browser setup when the results hold several)
   live recordings  --in DIR[,DIR]  (fetch Anchor recordings a run could not save)
   live validate    List the live tasks and their next departure dates
 
@@ -79,6 +80,7 @@ async function live(sub: string, values: Values) {
   }
   const inputs = String(values.in ?? '')
     .split(',')
+    .map((dir) => dir.trim())
     .filter(Boolean);
   if (sub === 'recordings') {
     for (const dir of inputs) {
@@ -105,6 +107,7 @@ async function live(sub: string, values: Values) {
       {
         tasks: loadTasks(root).map((task) => task.id),
         runs: values.runs === undefined ? undefined : positiveInt(values.runs, 3, 10, 'runs'),
+        setup: values.setup === undefined ? undefined : String(values.setup),
         models:
           values.models === undefined ? undefined : readJson<Record<string, ModelMeta>>(resolve(String(values.models))),
         rates: values.rates === undefined ? undefined : readJson<RateCard>(resolve(String(values.rates))),
@@ -112,12 +115,13 @@ async function live(sub: string, values: Values) {
     );
     for (const row of board.rows) {
       const interval = row.ci95 ? ` (95% ${row.ci95[0]} to ${row.ci95[1]})` : '';
+      const cost = row.cost_per_task_usd === null ? 'no cost' : `$${row.cost_per_task_usd}/task`;
+      const time = row.duration_s ? `${row.duration_s.mean}s/task` : 'no time';
+      const unscored = row.tasks - row.tasks_graded;
       const gaps = row.complete
         ? ''
-        : `, incomplete: ${row.excluded_harness_errors} harness errors, ${row.missing} missing`;
-      console.log(
-        `${row.rank}. ${row.label}: ${row.score}${interval}, $${row.cost_per_task_usd}/task, ${row.duration_s?.mean}s/task${gaps}`
-      );
+        : `, incomplete: ${row.excluded_harness_errors} harness errors, ${row.missing} missing${unscored ? `, ${unscored} tasks with no graded run` : ''}`;
+      console.log(`${row.rank ?? '-'}. ${row.label}: ${row.score ?? 'no score'}${interval}, ${cost}, ${time}${gaps}`);
     }
     console.log(Object.values(files).join('\n'));
     return;
@@ -214,6 +218,7 @@ async function main() {
       force: { type: 'boolean' },
       headed: { type: 'boolean' },
       in: { type: 'string' },
+      setup: { type: 'string' },
       models: { type: 'string' },
       rates: { type: 'string' },
       out: { type: 'string' },
