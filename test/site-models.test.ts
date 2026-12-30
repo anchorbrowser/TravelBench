@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -881,6 +881,27 @@ test('the page builds, its filters reach the rows of the table of runs, and the 
     assert.doesNotMatch(page.split('<table class="doors">')[1]?.split('</table>')[0] ?? '', /data-ending/);
     // Its summary keeps each setup's name as it is written elsewhere, with how many pages it tried.
     assert.match(page, /with no agent\. Proxy with extra stealth opened \d+ of \d+, Mac hardware opened \d+ of \d+\./);
+    // The public build has no ffprobe. It takes each recording's length from the kept file, matched by the
+    // file's size, so a recording added or replaced without a rebuilt file is caught here.
+    const kept = JSON.parse(readFileSync(join(repo, 'site/recording-durations.json'), 'utf8'));
+    const recordings = readdirSync(join(dist, 'recordings'));
+    for (const file of recordings) {
+      assert.equal(
+        kept[file]?.bytes,
+        statSync(join(dist, 'recordings', file)).size,
+        `${file} has no kept length: run "pnpm run build" where ffprobe is installed and commit site/recording-durations.json`
+      );
+    }
+    // Every recording shows its length and names a time late in the run for its preview. One whose picture is the
+    // run's last screenshot names no start time in the clip's address, which would swap that picture for a frame.
+    assert.equal(page.match(/<span class="ev-time">\d+:\d\d<\/span>/g)?.length, recordings.length);
+    const videos = [...page.matchAll(/<video [^>]*>/g)].map(([tag]) => tag);
+    assert.equal(videos.length, recordings.length);
+    for (const tag of videos) {
+      if (tag.includes(' poster="')) assert.match(tag, / data-src="recordings\/[\w-]+\.mp4" data-start="[1-9]\d*"/);
+      else assert.match(tag, / data-src="recordings\/[\w-]+\.mp4#t=[1-9]\d*"/);
+    }
+    assert.ok(readFileSync(join(dist, 'site.js'), 'utf8').includes('video.dataset.start'));
   } finally {
     rmSync(dist, { recursive: true, force: true });
   }

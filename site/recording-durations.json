@@ -1,0 +1,38 @@
+{
+  "aa-mac.mp4": {
+    "bytes": 1972667,
+    "seconds": 338
+  },
+  "alaskaair-stealth.mp4": {
+    "bytes": 2624515,
+    "seconds": 338
+  },
+  "britishairways-stealth.mp4": {
+    "bytes": 1942548,
+    "seconds": 259
+  },
+  "delta-stealth.mp4": {
+    "bytes": 3172919,
+    "seconds": 331
+  },
+  "expedia-stealth.mp4": {
+    "bytes": 2627709,
+    "seconds": 335
+  },
+  "google-stealth.mp4": {
+    "bytes": 949550,
+    "seconds": 134
+  },
+  "jetblue-mac.mp4": {
+    "bytes": 1022056,
+    "seconds": 256
+  },
+  "southwest-stealth.mp4": {
+    "bytes": 2024785,
+    "seconds": 237
+  },
+  "united-stealth.mp4": {
+    "bytes": 2537605,
+    "seconds": 263
+  }
+}
