@@ -2,7 +2,7 @@
  * The public results page for the live track, built from published/live/ only. Ported from Commerce Bench's page.
  */
 import { execFileSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import type { RunRecord } from '../src/live/run.js';
 import type { LiveTask } from '../src/live/tasks.js';
@@ -29,6 +29,9 @@ type FrontDoor = { site: string; setup: string; result: string };
 const here = import.meta.dirname;
 const repo = join(here, '..');
 const published = join(repo, 'published', 'live');
+// The public build runs where ffprobe is not installed, so each recording's length is kept here, with the
+// size of the file it was read from. A kept length is used only for a file of that size.
+const lengthsFile = join(here, 'recording-durations.json');
 const SITE_URL = 'https://travel.assistantanalysis.com';
 const REPO_URL = 'https://github.com/anchorbrowser/TravelBench';
 
@@ -242,7 +245,8 @@ export function liveModel() {
   };
 }
 
-export function writeLiveSite(dist: string) {
+/** Builds the page into `dist`. With `keepLengths`, the recording lengths this build read are kept for the public build. */
+export function writeLiveSite(dist: string, { keepLengths = false } = {}) {
   const {
     tasks,
     index,
@@ -377,7 +381,7 @@ export function writeLiveSite(dist: string) {
     return `<div class="filters" role="group" aria-label="Filter sites by result">${buttons.map(([tag, label, count], i) => `<button type="button" data-tag="${tag}" aria-pressed="${i === 0}">${label}<span>${count}</span></button>`).join('')}</div>`;
   };
 
-  const seconds = (file: string) => {
+  const probe = (file: string) => {
     try {
       const out = execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', file], {
         encoding: 'utf8',
@@ -387,6 +391,27 @@ export function writeLiveSite(dist: string) {
       return 0;
     }
   };
+  const kept = ((): Record<string, { bytes?: unknown; seconds?: unknown }> => {
+    try {
+      return JSON.parse(readFileSync(lengthsFile, 'utf8')) ?? {};
+    } catch {
+      // A missing or unreadable file keeps no lengths. A build with ffprobe writes it again.
+      return {};
+    }
+  })();
+  const lengthOf = (file: string) => {
+    const full = join(published, 'recordings', file);
+    const bytes = statSync(full).size;
+    const was = kept[file];
+    const known =
+      was?.bytes === bytes && Number.isInteger(was.seconds) && Number(was.seconds) > 0 ? Number(was.seconds) : 0;
+    const length = probe(full) || known;
+    if (!length)
+      throw new Error(
+        `No length for the recording ${file}: ffprobe gave none (it is not installed here, or it could not read the file), and site/recording-durations.json has no length for a file of this size. Run "pnpm run build" where ffprobe is installed and commit site/recording-durations.json.`
+      );
+    return { bytes, length };
+  };
   const clock = (value: number) => `${Math.floor(value / 60)}:${String(value % 60).padStart(2, '0')}`;
   const clips = Object.entries(index.recordings)
     .filter(([site]) => sets.best[site])
@@ -394,18 +419,28 @@ export function writeLiveSite(dist: string) {
       site,
       ...clip,
       cell: sets.best[site],
-      length: seconds(join(published, 'recordings', clip.file)),
+      ...lengthOf(clip.file),
     }))
     .sort((a, b) => sites.indexOf(a.site) - sites.indexOf(b.site));
+  if (keepLengths) {
+    const byFile = [...clips].sort((a, b) => (a.file < b.file ? -1 : 1));
+    const text = `${JSON.stringify(Object.fromEntries(byFile.map((clip) => [clip.file, { bytes: clip.bytes, seconds: clip.length }])), null, 2)}\n`;
+    if (!existsSync(lengthsFile) || readFileSync(lengthsFile, 'utf8') !== text) writeFileSync(lengthsFile, text);
+  }
   const recordings = () =>
     clips
       .map((item) => {
-        // The run's last screenshot stands in until the clip loads, so the card shows where the run ended.
+        // The run's last screenshot is the card's picture, so the card shows where the run ended. A start time in
+        // the clip's address would swap that picture for a frame as soon as the clip loads. So the page script
+        // gets the time instead, and starts the preview there. A clip with no screenshot keeps the frame.
         const shot = existsSync(join(published, 'shots', `${item.run_id}.jpg`));
-        const poster = shot ? ` poster="shots/${esc(item.run_id)}.jpg"` : '';
+        const late = Math.round(item.length * 0.86);
+        const source = shot
+          ? ` poster="shots/${esc(item.run_id)}.jpg" data-src="recordings/${esc(item.file)}" data-start="${late}"`
+          : ` data-src="recordings/${esc(item.file)}#t=${late}"`;
         return `<figure class="ev">
-  <div class="ev-media"><video muted playsinline preload="none"${poster} data-src="recordings/${esc(item.file)}#t=${Math.round(item.length * 0.86)}"></video>
-    <button type="button" class="ev-play" aria-label="Play the ${esc(name(item.site))} recording with controls"><span class="ev-disc"><svg viewBox="0 0 20 20" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M6 3.9v12.2a.8.8 0 0 0 1.2.7l10-6.1a.8.8 0 0 0 0-1.4l-10-6.1A.8.8 0 0 0 6 3.9Z"/></svg></span>${item.length ? `<span class="ev-time">${clock(item.length)}</span>` : ''}</button><i class="ev-bar" aria-hidden="true"></i></div>
+  <div class="ev-media"><video muted playsinline preload="none"${source}></video>
+    <button type="button" class="ev-play" aria-label="Play the ${esc(name(item.site))} recording with controls"><span class="ev-disc"><svg viewBox="0 0 20 20" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M6 3.9v12.2a.8.8 0 0 0 1.2.7l10-6.1a.8.8 0 0 0 0-1.4l-10-6.1A.8.8 0 0 0 6 3.9Z"/></svg></span><span class="ev-time">${clock(item.length)}</span></button><i class="ev-bar" aria-hidden="true"></i></div>
   <figcaption><div class="ev-site">${logo(item.site)}<strong>${esc(name(item.site))}</strong></div><small>${esc(route(item.site))}, ${esc(SETUP_LABEL[item.setup] ?? item.setup)}, ${item.cell.passes} of ${item.cell.graded} runs passed</small></figcaption>
 </figure>`;
       })

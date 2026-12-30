@@ -94,6 +94,8 @@ const loader = new IntersectionObserver(
 document.querySelectorAll('.ev-media').forEach((media) => {
   const video = media.querySelector('video');
   const bar = media.querySelector('.ev-bar');
+  // A recording with a picture of its own keeps it until it plays, so the page names the time its preview starts at.
+  let start = Number(video.dataset.start ?? 0);
   loader.observe(video);
   const playing = () => media.classList.contains('playing');
   video.addEventListener('timeupdate', () => {
@@ -109,6 +111,8 @@ document.querySelectorAll('.ev-media').forEach((media) => {
     media.addEventListener('pointerenter', () => {
       if (playing()) return;
       media.classList.add('preview');
+      if (start) video.currentTime = start;
+      start = 0;
       video.play().catch(() => {});
     });
     media.addEventListener('pointerleave', () => {

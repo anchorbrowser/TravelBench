@@ -277,7 +277,7 @@ results/<out>/
                      and recording.mp4 on the anchor backend
 ```
 
-Running again with the same `--out` skips runs that already have a result; `--force` repeats them. `pnpm publish:live --batch DIR ...` turns result folders into [`published/live/`](published/live/), and `pnpm run build` builds the results page from it.
+Running again with the same `--out` skips runs that already have a result; `--force` repeats them. `pnpm publish:live --batch DIR ...` turns result folders into [`published/live/`](published/live/), and `pnpm run build` builds the results page from it. Vercel builds the public copy from `main` on a machine without `ffprobe`, so it takes each recording's length from `site/recording-durations.json`. After adding or replacing a recording, run `pnpm run build` where `ffprobe` is installed and commit that file.
 
 ## Known limits
 

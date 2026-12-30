@@ -72,7 +72,8 @@ assert.equal(ids.size, runs.length, 'Duplicate run ID');
 
 // Never copy the working tree or a local results directory into the public build.
 await rm(dist, { recursive: true, force: true });
-const live = writeLiveSite(dist);
+// Where ffprobe is installed this also keeps the recording lengths, for the public build that has no ffprobe.
+const live = writeLiveSite(dist, { keepLengths: true });
 for (const run of runs) {
   const path = join('runs', run.runId);
   const png = await readFile(join(source, path, 'final.png'));
