@@ -356,9 +356,11 @@ export function writeLiveSite(dist: string) {
           })
           .join('');
         const kind = tasks[site]?.kind === 'metasearch' ? 'search only' : (tasks[site]?.kind ?? '');
+        // A narrow table has no column for the setup, so there it stands under the site's name, after the route.
+        const setup = esc(SETUP_LABEL[picks[site]?.setup] ?? picks[site]?.setup ?? '');
         return `<tr data-ending="${cell.ending}">
-  <th scope="row"><span class="store">${logo(site)}<span><strong>${esc(name(site))}</strong><small>${esc(route(site))} · ${esc(kind)}</small></span></span></th>
-  <td class="c-setup">${esc(SETUP_LABEL[picks[site]?.setup] ?? picks[site]?.setup ?? '')}</td>
+  <th scope="row"><span class="store">${logo(site)}<span><strong>${esc(name(site))}</strong><small class="s-cat">${esc(route(site))} · ${esc(kind)}</small><small class="s-setup">${esc(route(site))} · ${setup}</small></span></span></th>
+  <td class="c-setup">${setup}</td>
   <td class="c-track">${track(cell)}</td>
   <td class="c-runs"><span class="dots">${dots}</span><span class="num">${cell.passes}/${cell.graded}</span></td>
   <td class="c-strip"><span class="strip">${strip}</span></td>
@@ -404,7 +406,7 @@ export function writeLiveSite(dist: string) {
         return `<figure class="ev">
   <div class="ev-media"><video muted playsinline preload="none"${poster} data-src="recordings/${esc(item.file)}#t=${Math.round(item.length * 0.86)}"></video>
     <button type="button" class="ev-play" aria-label="Play the ${esc(name(item.site))} recording with controls"><span class="ev-disc"><svg viewBox="0 0 20 20" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M6 3.9v12.2a.8.8 0 0 0 1.2.7l10-6.1a.8.8 0 0 0 0-1.4l-10-6.1A.8.8 0 0 0 6 3.9Z"/></svg></span>${item.length ? `<span class="ev-time">${clock(item.length)}</span>` : ''}</button><i class="ev-bar" aria-hidden="true"></i></div>
-  <figcaption><div class="ev-site">${logo(item.site)}<strong>${esc(name(item.site))}</strong><span class="chip ${item.cell.ending}">${icon(item.cell.ending)}${ENDINGS[item.cell.ending].label}</span></div><small>${esc(route(item.site))}, ${esc(SETUP_LABEL[item.setup] ?? item.setup)}, ${item.cell.passes} of ${item.cell.graded} runs passed</small></figcaption>
+  <figcaption><div class="ev-site">${logo(item.site)}<strong>${esc(name(item.site))}</strong></div><small>${esc(route(item.site))}, ${esc(SETUP_LABEL[item.setup] ?? item.setup)}, ${item.cell.passes} of ${item.cell.graded} runs passed</small></figcaption>
 </figure>`;
       })
       .join('\n');
@@ -496,14 +498,15 @@ export function writeLiveSite(dist: string) {
       })
       .join('');
     const opened = doorSetups
-      .map(
-        (setup) =>
-          `${setup === 'local' ? 'without Anchor' : SETUP_LABEL[setup]?.toLowerCase()} ${frontDoor.filter((row) => row.setup === setup && row.result === 'opened').length}`
-      )
+      .map((setup) => {
+        const tried = frontDoor.filter((row) => row.setup === setup);
+        const label = setup === 'local' ? 'Chromium without Anchor' : (SETUP_LABEL[setup] ?? setup);
+        return `${label} opened ${tried.filter((row) => row.result === 'opened').length} of ${tried.length}`;
+      })
       .join(', ');
     return `<section id="door" class="panel">
-  <div class="panel-head"><h2>Which start pages open at all</h2><p>Each start page opened once per setup, with no agent: ${esc(opened)}. Opening the home page is not the same as getting through a search, which is why the runs above matter.</p></div>
-  <div class="scroll"><table><thead><tr><th scope="col">Site</th>${head}</tr></thead><tbody>${rows}</tbody></table></div>
+  <div class="panel-head"><h2>Which start pages open at all</h2><p>Each start page was opened once per setup, with no agent. ${esc(opened)}. Opening the home page is not the same as getting through a search, which is why the runs above matter.</p></div>
+  <div class="scroll"><table class="doors"><thead><tr><th scope="col">Site</th>${head}</tr></thead><tbody>${rows}</tbody></table></div>
 </section>`;
   };
 
@@ -543,12 +546,30 @@ export function writeLiveSite(dist: string) {
     const settings = JSON.parse(readFileSync(join(repo, path), 'utf8')) as { session?: { hardware?: string } };
     return { path, hardware: settings.session?.hardware ?? null };
   };
-  const models = modelsSection(modelBoard(), { esc, logo, name, sessionConfig, repoUrl: REPO_URL });
+  // A vendor's mark is site/icons/vendors/<its name in lower-case letters and digits>.svg, when this repository
+  // has one. The marks are kept apart from the page's own icons, so a vendor is never drawn with one of those.
+  const vendorIcon = (vendor: string) => {
+    const file = join(here, 'icons', 'vendors', `${vendor.toLowerCase().replace(/[^a-z0-9]/g, '')}.svg`);
+    return existsSync(file) ? (readFileSync(file, 'utf8').match(/<path[^>]*>/g) ?? []).join('') || null : null;
+  };
+  const models = modelsSection(modelBoard(), { esc, logo, name, sessionConfig, vendorIcon, repoUrl: REPO_URL });
   const css = readFileSync(join(here, 'site.css'), 'utf8');
   const js = readFileSync(join(here, 'site.js'), 'utf8').replace(
     'anchorbrowser/commerce-bench',
     'anchorbrowser/TravelBench'
   );
+  const shownSetups = SETUPS.filter((setup) => Object.keys(sets[setup.id]).length).length;
+  // Each letter over the squares says which setup it stands for when it is pointed at or read aloud.
+  const stripHead = [
+    ...(hasLocal ? [['L', 'Chromium without Anchor']] : []),
+    ['S', 'Proxy with extra stealth'],
+    ['M', 'Mac hardware'],
+  ]
+    .map(
+      ([letter, setup]) =>
+        `<span data-tip="${setup}"><span aria-hidden="true">${letter}</span><span class="vh">${setup}</span></span>`
+    )
+    .join('');
   const methodModel =
     [...new Set(sets.best[sites[0]]?.runs.map((run) => run.model).filter(Boolean))].join(', ') || 'the reference agent';
   const html = `<!doctype html>
@@ -571,7 +592,7 @@ export function writeLiveSite(dist: string) {
 <body>
 <header class="top">
   <a class="brand" href="#top"><img src="anchor-mark.png" alt="" width="24" height="24">TravelBench</a>
-  <nav aria-label="Sections"><a href="#setups">Setups</a><a href="#sites">Sites</a><a href="#stopped">Why runs stopped</a>${models ? '<a href="#models">Models</a>' : ''}<a href="#recordings">Recordings</a><a href="simulation/index.html">Simulator</a><a href="#method">Method</a></nav>
+  <nav aria-label="Sections"><a href="#setups">Setups</a>${models ? '<a href="#models">Models</a>' : ''}<a href="#sites">Sites</a><a href="#stopped">Why runs stopped</a><a href="#recordings">Recordings</a><a href="simulation/index.html">Simulator</a><a href="#method">Method</a></nav>
   <div class="top-end"><button type="button" class="theme" aria-label="Switch between light and dark" data-tip="Switch theme"><svg class="sun" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="3.4"/><path d="M10 2.2v2M10 15.8v2M2.2 10h2M15.8 10h2M4.5 4.5l1.4 1.4M14.1 14.1l1.4 1.4M4.5 15.5l1.4-1.4M14.1 5.9l1.4-1.4"/></svg><svg class="moon" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.6 11.9A7 7 0 0 1 8.1 3.4a7 7 0 1 0 8.5 8.5Z"/></svg></button><a class="gh" href="${REPO_URL}">${agentIcon('github')}<span>GitHub</span></a></div>
 </header>
 <main id="top">
@@ -592,30 +613,30 @@ export function writeLiveSite(dist: string) {
 </section>
 
 <section id="setups" class="panel">
-  <div class="panel-head"><h2>Same agent, different browsers: who gets in?</h2><p>Getting in is the browser\u2019s job. Reaching payment after that depends on the agent, which is what TravelBench helps you tune. A site counts as got in unless a bot wall or an error page ended most of its runs.</p></div>
+  <div class="panel-head"><p class="eyebrow"><span>${shownSetups} browser setups</span><span>${sites.length} sites</span><span>3 runs per site</span><span>${date}</span></p><h2>Same agent, different browsers: who gets in?</h2><p>Getting in is the browser\u2019s job. Reaching payment after that depends on the agent, which is what TravelBench helps you tune. A site counts as got in unless a bot wall or an error page ended most of its runs.</p></div>
   ${setupBars()}
 </section>
+${models}
 
 <section id="sites" class="panel">
-  <div class="panel-head"><h2>Site by site</h2><p>Each row shows the Anchor setup that did best for that site, how far along the booking the agent got, and its three runs. Click a run dot for its last screenshot.</p></div>
+  <div class="panel-head"><h2>Site by site</h2><p>Each row shows the Anchor setup that did best for that site, how far along the booking the agent got, and its three runs. Click a run dot for its last screenshot.<span class="strip-key"> ${hasLocal ? 'The three squares show how every setup ended there: Chromium without Anchor (L), proxy with extra stealth (S), Mac hardware (M). An empty square means that setup was not run there.' : 'The two squares show how each Anchor setup ended there: proxy with extra stealth (S) and Mac hardware (M).'}</span></p></div>
   ${filters()}
-  <div class="scroll"><table>
-    <thead><tr><th scope="col">Site</th><th scope="col">Best setup</th><th scope="col">Booking progress</th><th scope="col">Runs</th><th scope="col"><span class="strip-head">${hasLocal ? '<abbr title="Chromium without Anchor">L</abbr>' : ''}<abbr title="Proxy with extra stealth">S</abbr><abbr title="Mac hardware">M</abbr></span></th><th scope="col">Result</th></tr></thead>
+  <div class="scroll"><table class="runs">
+    <thead><tr><th scope="col">Site</th><th scope="col">Best setup</th><th scope="col">Booking progress</th><th scope="col">Runs</th><th scope="col"><span class="strip-head">${stripHead}</span></th><th scope="col">Result</th></tr></thead>
     <tbody>
 ${siteRows()}
     </tbody>
   </table></div>
-  <p class="foot">${hasLocal ? 'The three squares compare setups for the same site: Chromium without Anchor, Anchor with proxy and extra stealth, Anchor on Mac hardware. An empty square means that setup was not run there.' : 'The two squares compare the Anchor setups for the same site: proxy with extra stealth (S) and Mac hardware (M).'} The five steps are ${STAGE_NAMES.join(', ').toLowerCase()}.</p>
+  <p class="foot">The five steps are ${STAGE_NAMES.join(', ').toLowerCase()}.</p>
 </section>
 
 <section id="stopped" class="panel">
   <div class="panel-head"><h2>Why runs stopped</h2><p>The ${sites.length - best.finished.length} sites that did not finish, grouped by what ended most of their runs on the best setup.</p></div>
   <ul class="causes">${causes()}</ul>
 </section>
-${models}
 
 <section id="recordings" class="panel">
-  <div class="panel-head"><h2>Watch the runs</h2><p>${clips.length} session recordings from Anchor, one passing run per site, unedited. Hover to preview, click to play from the start. Traveller details are placeholders. No card was entered and nothing was booked.</p></div>
+  <div class="panel-head"><h2>Watch the runs</h2><p>${clips.length} session recordings from Anchor, one passing run per site, full length and unedited. Play one from the start, or hover with a mouse to preview it. Traveller details are placeholders. No card was entered and nothing was booked.</p></div>
   <div class="evgrid">
 ${recordings()}
   </div>
