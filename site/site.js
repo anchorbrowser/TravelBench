@@ -4,7 +4,7 @@ document.querySelector('.theme').addEventListener('click', () => {
   localStorage.setItem('cb-theme', root.dataset.theme);
 });
 
-const rows = [...document.querySelectorAll('#stores tbody tr')];
+const rows = [...document.querySelectorAll('tbody tr[data-ending]')];
 const buttons = [...document.querySelectorAll('.filters button')];
 buttons.forEach((button) =>
   button.addEventListener('click', () => {
@@ -17,7 +17,8 @@ buttons.forEach((button) =>
 );
 
 const tip = document.querySelector('.tip');
-const show = (target) => {
+// A tip the pointer opens grows out of the side it hangs on. One that follows another, or the keyboard, is there at once.
+const show = (target, instant) => {
   tip.textContent = '';
   const title = document.createElement('strong');
   title.textContent = target.dataset.tip;
@@ -27,11 +28,12 @@ const show = (target) => {
     list.textContent = target.dataset.list;
     tip.append(list);
   }
+  tip.toggleAttribute('data-instant', instant);
   tip.hidden = false;
   const box = target.getBoundingClientRect();
-  const own = tip.getBoundingClientRect();
-  const left = Math.min(Math.max(8, box.left + box.width / 2 - own.width / 2), innerWidth - own.width - 8);
-  const above = box.top - own.height - 8;
+  const left = Math.min(Math.max(8, box.left + box.width / 2 - tip.offsetWidth / 2), innerWidth - tip.offsetWidth - 8);
+  const above = box.top - tip.offsetHeight - 8;
+  tip.dataset.side = above < 8 ? 'below' : 'above';
   tip.style.left = `${left + scrollX}px`;
   tip.style.top = `${(above < 8 ? box.bottom + 8 : above) + scrollY}px`;
 };
@@ -51,15 +53,31 @@ document.addEventListener('pointerover', (event) => {
     return;
   }
   clearTimeout(tipTimer);
-  if (!tip.hidden || performance.now() - tipClosedAt < 400) show(target);
-  else tipTimer = setTimeout(() => show(target), 150);
+  if (!tip.hidden || performance.now() - tipClosedAt < 400) show(target, true);
+  else tipTimer = setTimeout(() => show(target, false), 150);
 });
 document.addEventListener('focusin', (event) => {
   const target = event.target.closest('[data-tip]');
-  if (target) show(target);
+  if (target) show(target, true);
 });
 document.addEventListener('focusout', hide);
 addEventListener('scroll', hide, { passive: true });
+
+// The nav marks the section that lies across the middle of the screen.
+const links = [...document.querySelectorAll('.top nav a[href^="#"]')];
+const spy = new IntersectionObserver(
+  (entries) => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      for (const link of links) {
+        if (link.hash === `#${entry.target.id}`) link.setAttribute('aria-current', 'location');
+        else link.removeAttribute('aria-current');
+      }
+    }
+  },
+  { rootMargin: '-50% 0px -50% 0px' }
+);
+for (const part of document.querySelectorAll('main > section')) spy.observe(part);
 
 const canHover = matchMedia('(hover:hover) and (pointer:fine)').matches;
 const loader = new IntersectionObserver(
@@ -144,3 +162,31 @@ fetch('https://api.github.com/repos/anchorbrowser/commerce-bench')
     count.hidden = false;
   })
   .catch(() => {});
+
+const section = document.querySelector('#models');
+if (section) {
+  // On a narrow screen the notes on how the board was measured are folded away. A wide screen has nothing to
+  // open them with, so there they are open, also after the window is made wider.
+  const notes = section.querySelector('.m-method');
+  const narrow = matchMedia('(max-width:640px)');
+  const fold = () => {
+    notes.open = !narrow.matches;
+  };
+  fold();
+  narrow.addEventListener('change', fold);
+  // On a narrow screen the grid scrolls sideways. Its right edge fades while there is more of it to scroll to.
+  const frame = section.querySelector('.g-wrap');
+  const grid = frame.firstElementChild;
+  const more = () => frame.classList.toggle('more', grid.scrollWidth - grid.clientWidth - grid.scrollLeft > 4);
+  grid.addEventListener('scroll', more, { passive: true });
+  new ResizeObserver(more).observe(grid);
+  // Pointing at a model in the table, the plot or the grid marks it in all three.
+  const mark = (target) => {
+    const model = target?.closest?.('[data-m]')?.dataset.m ?? null;
+    for (const item of section.querySelectorAll('[data-m]')) item.classList.toggle('hot', item.dataset.m === model);
+  };
+  section.addEventListener('pointerover', (event) => mark(event.target));
+  section.addEventListener('pointerleave', () => mark(null));
+  section.addEventListener('focusin', (event) => mark(event.target));
+  section.addEventListener('focusout', () => mark(null));
+}
