@@ -1,16 +1,19 @@
 <div align="center">
 
-# TravelBench
+<img alt="TravelBench, by Anchor. An open-source harness that runs your travel agent on real airline sites, grades it from the browser, and never books." src="assets/banner.png" width="880">
 
-**Can your travel agent book a flight? An open harness that runs it on real airline sites, grades it from the browser, and stops at the payment page.**
+<br>
 
 <a href="LICENSE"><img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-1a7f37"></a>
 <img alt="Node 22.18 or newer" src="https://img.shields.io/badge/node-%E2%89%A5%2022.18-1a7f37">
 <a href="https://anchorbrowser.io"><img alt="Built by Anchor Browser" src="https://img.shields.io/badge/built%20by-Anchor%20Browser-0969da"></a>
+<img alt="12 real airline and travel sites" src="https://img.shields.io/badge/sites-12%20real%20sites-0969da">
 <img alt="Works with any agent over CDP, HTTP or a command" src="https://img.shields.io/badge/agents-CDP%20%C2%B7%20HTTP%20%C2%B7%20CLI-0969da">
 <img alt="Safe to run: nothing is booked" src="https://img.shields.io/badge/safe%20to%20run-nothing%20booked-1a7f37">
 
-[Results](#results-so-far) · [Quick start](#quick-start) · [How it works](#how-it-works) · [Connect your agent](#connect-your-agent) · [Compare browsers](#compare-browsers) · [Simulator](#simulator) · [Known limits](#known-limits)
+<br><br>
+
+[Results](#results-so-far) · [Quick start](#quick-start) · [How it works](#how-it-works) · [Connect your agent](#connect-your-agent) · [Compare models](#compare-models) · [Compare browsers](#compare-browsers) · [Simulator](#simulator) · [Known limits](#known-limits)
 
 </div>
 
@@ -26,6 +29,8 @@ It also ships a [simulator](#simulator): a fictional airline with fixed fares, f
 
 ## Results so far
 
+The same results as a page, with session recordings and the model board: [travel.assistantanalysis.com](https://travel.assistantanalysis.com/).
+
 <!-- results:begin -->
 **Anchor got in at 11 of 12 sites: no bot wall or error page stopped most runs.** Once in, the agent finished at 7: it reached the payment page, or on Google Flights, which sells through others, the booking options. 2 stopped on an agent stall and 2 on a site rule (a sign-in or a government ID). 1 turned the agent away in most runs, even on the best setup.
 
@@ -36,6 +41,11 @@ It also ships a [simulator](#simulator): a fictional airline with fixed fares, f
 | Anchor, proxy with extra stealth | 10&nbsp;of&nbsp;12 | 6 | 2 | 2 | 2 | 19&nbsp;of&nbsp;36 |
 
 <sub>12 sites, 3 runs per site on each browser, 2026-12-17. A site counts as got in unless a bot wall or an error page ended most of its runs. A site counts as finished when more than half of its graded runs pass: they reached the payment page, or the booking options on Google Flights. Runs where the harness itself failed (`harness_error`) are not graded. Best setup per site takes, for each site, the Anchor setup with the most passing runs, picked after the runs, so read it as a guide to which setup to use, not as one fixed configuration.</sub>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/results-dark.svg">
+  <img alt="Grid of 12 sites. Each site has one row of five bars per browser (Anchor, best setup per site, Anchor on Mac hardware, Anchor, proxy with extra stealth) showing how far the reference agent got: flight results, flight chosen, traveller form, details accepted, payment page. The colour of a row says how the site ended there: finished, agent stalled, site rule or turned away." src="assets/results-light.svg" width="880">
+</picture>
 
 | Setup | Session settings | Sites | Finished |
 |---|---|---|---|
@@ -69,7 +79,17 @@ The command prints the outcome of each run and the path of an HTML report with e
 
 ## How it works
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/how-it-works-dark.svg">
+  <img alt="Your agent drives a browser over CDP on a real airline site. A second, read-only CDP client called the probe watches pages and network requests and records each stage. The verdict compares the probe's evidence with the agent's own claim. Card tokenization, booking and fare hold requests are blocked." src="assets/how-it-works-light.svg" width="880">
+</picture>
+
 Your agent connects to a browser over the Chrome DevTools Protocol and books. The probe is a second connection to the same browser. It never clicks or types. It records each stage the first time the evidence appears, takes a screenshot, and keeps the last page state so a failed run gets a reason. When the agent returns, the harness compares the agent's claim with the probe's evidence and writes one verdict.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/stages-dark.svg">
+  <img alt="Five stages in order: flight results, flight chosen, traveller form, details accepted, payment page. Runs stop at the payment page. Each stage is recorded only when the browser shows evidence for it." src="assets/stages-light.svg" width="880">
+</picture>
 
 | Stage | Counts when the browser shows |
 |---|---|
@@ -277,7 +297,7 @@ results/<out>/
                      and recording.mp4 on the anchor backend
 ```
 
-Running again with the same `--out` skips runs that already have a result; `--force` repeats them. `pnpm publish:live --batch DIR ...` turns result folders into [`published/live/`](published/live/), and `pnpm run build` builds the results page from it. Vercel builds the public copy from `main` on a machine without `ffprobe`, so it takes each recording's length from `site/recording-durations.json`. After adding or replacing a recording, run `pnpm run build` where `ffprobe` is installed and commit that file.
+Running again with the same `--out` skips runs that already have a result; `--force` repeats them. `pnpm publish:live --batch DIR ...` turns result folders into [`published/live/`](published/live/), and `pnpm run build` builds the results page from it. Vercel builds the public copy from `main` on a machine without `ffprobe`, so it takes each recording's length from `site/recording-durations.json`. After adding or replacing a recording, run `pnpm run build` where `ffprobe` is installed and commit that file. After publishing new runs, `pnpm run readme:results` rewrites the results block and the grid under it, and `pnpm run og` the picture that a shared link to the page shows.
 
 ## Known limits
 
