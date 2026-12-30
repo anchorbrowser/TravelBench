@@ -214,6 +214,8 @@ export function liveModel() {
       ])
     ) as Record<Ending, string[]>;
   const gotIn = (counts: Record<Ending, string[]>) => INSIDE.flatMap((ending) => counts[ending]);
+  // The setups with published runs, in the order every table and picture lists them.
+  const setups = SETUPS.filter((setup) => Object.keys(sets[setup.id]).length);
   const best = tally('best');
   const local = tally('local');
   const inBest = gotIn(best);
@@ -230,6 +232,7 @@ export function liveModel() {
     picks,
     frontDoor,
     sets,
+    setups,
     sites,
     tally,
     gotIn,
@@ -253,6 +256,7 @@ export function writeLiveSite(dist: string, { keepLengths = false } = {}) {
     picks,
     frontDoor,
     sets,
+    setups,
     sites,
     tally,
     gotIn,
@@ -301,7 +305,7 @@ export function writeLiveSite(dist: string, { keepLengths = false } = {}) {
   };
 
   const setupBars = () => {
-    const rows = SETUPS.filter((setup) => Object.keys(sets[setup.id]).length)
+    const rows = setups
       .map((setup) => {
         const { id } = setup;
         const counts = tally(id);
@@ -593,7 +597,7 @@ export function writeLiveSite(dist: string, { keepLengths = false } = {}) {
     'anchorbrowser/commerce-bench',
     'anchorbrowser/TravelBench'
   );
-  const shownSetups = SETUPS.filter((setup) => Object.keys(sets[setup.id]).length).length;
+  const shownSetups = setups.length;
   // Each letter over the squares says which setup it stands for when it is pointed at or read aloud.
   const stripHead = [
     ...(hasLocal ? [['L', 'Chromium without Anchor']] : []),
@@ -617,7 +621,8 @@ export function writeLiveSite(dist: string, { keepLengths = false } = {}) {
 <link rel="canonical" href="${SITE_URL}/">
 <meta property="og:type" content="website"><meta property="og:site_name" content="TravelBench"><meta property="og:url" content="${SITE_URL}/">
 <meta property="og:title" content="${esc(pageTitle)}"><meta property="og:description" content="${esc(pageBlurb)}">
-<meta name="twitter:card" content="summary"><meta name="twitter:site" content="@AnchorBrowser"><meta name="twitter:title" content="${esc(pageTitle)}"><meta name="twitter:description" content="${esc(pageBlurb)}">
+<meta property="og:image" content="${SITE_URL}/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${esc(`Bars for each browser setup: Anchor got the agent in at ${inBest.length} of ${sites.length} sites.`)}">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content="@AnchorBrowser"><meta name="twitter:title" content="${esc(pageTitle)}"><meta name="twitter:description" content="${esc(pageBlurb)}"><meta name="twitter:image" content="${SITE_URL}/og.png">
 <script src="theme.js"></script>
 <link rel="icon" type="image/png" href="anchor-mark.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -703,7 +708,7 @@ ${doorTable()}
   mkdirSync(join(dist, 'recordings'), { recursive: true });
   if (existsSync(join(here, 'logos'))) cpSync(join(here, 'logos'), join(dist, 'logos'), { recursive: true });
   cpSync(join(published, 'shots'), join(dist, 'shots'), { recursive: true });
-  for (const file of ['anchor-mark.png', 'apple-touch-icon.png']) cpSync(join(here, file), join(dist, file));
+  for (const file of ['anchor-mark.png', 'apple-touch-icon.png', 'og.png']) cpSync(join(here, file), join(dist, file));
   for (const clip of clips) cpSync(join(published, 'recordings', clip.file), join(dist, 'recordings', clip.file));
   writeFileSync(join(dist, 'site.css'), css);
   writeFileSync(join(dist, 'site.js'), js);
@@ -720,9 +725,132 @@ ${doorTable()}
   };
 }
 
+/**
+ * The card a shared link to the page shows: one bar per browser setup that has runs. `pnpm run og` writes it as
+ * site/og.html and takes site/og.png, a 1200 by 630 picture of it.
+ */
+export function socialCard(): string {
+  const { setups, sites, tally, gotIn } = liveModel();
+  const row = ({ id, name: label }: Setup) => {
+    const counts = tally(id);
+    const bar = ORDER.filter((ending) => counts[ending].length)
+      .map((ending) => `<i class="${ending}" style="flex:${counts[ending].length}">${counts[ending].length}</i>`)
+      .join('');
+    return `<div class="row"><span>${esc(label)}</span><b>${gotIn(counts).length}<small>of ${sites.length} got in</small></b><div class="bar">${bar}</div></div>`;
+  };
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>TravelBench social card</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Instrument+Sans:wght@400..700&family=Instrument+Serif&display=swap" rel="stylesheet">
+<style>*{box-sizing:border-box;margin:0}body{width:1200px;height:630px;background:#eef0ec;color:#15171a;font:400 22px "Instrument Sans",sans-serif;padding:52px 64px;display:flex;flex-direction:column}
+.brand{display:flex;align-items:center;gap:14px;font:400 32px "Instrument Serif",serif}.brand img{border-radius:8px}.brand em{margin-left:auto;font:500 20px "IBM Plex Mono",monospace;font-style:normal;color:#474c54}
+h1{font:400 78px/1 "Instrument Serif",serif;letter-spacing:-.015em;margin-top:34px;max-width:21ch;text-wrap:balance}
+.rows{margin-top:auto;display:flex;flex-direction:column;gap:14px}.row{display:grid;grid-template-columns:372px 178px 1fr;align-items:center;gap:18px}
+.row span{font-weight:600}.row b{font:600 38px "IBM Plex Mono",monospace;color:#006c10;display:grid;grid-template-columns:2ch max-content;align-items:baseline;column-gap:10px;text-align:right}.row small{font:400 17px "Instrument Sans",sans-serif;color:#6d737c}
+.bar{display:flex;gap:3px;height:42px}.bar i{display:flex;align-items:center;padding-left:12px;font:600 19px "IBM Plex Mono",monospace;font-style:normal;color:#fff}.bar i:first-child{border-radius:7px 0 0 7px}.bar i:last-child{border-radius:0 7px 7px 0}
+.finished{background:#0a7d1f}.agent{background:#8b9099}.signin{background:#c2c6cb;color:#15171a!important}.blocked{background:#dc3c3d}
+.key{display:flex;gap:20px;margin:6px 0 0 568px;font-size:16px;color:#474c54;white-space:nowrap}.key i{display:inline-block;width:13px;height:13px;border-radius:4px;margin-right:7px}</style></head>
+<body><div class="brand"><img src="anchor-mark.png" width="44" height="44" alt="">TravelBench<em>${SITE_URL.replace('https://', '')}</em></div>
+<h1>Which airline sites let a travel agent reach payment?</h1>
+<div class="rows">${setups.map(row).join('')}<div class="key">${ORDER.map((ending) => `<span><i class="${ending}"></i>${ENDINGS[ending].label}</span>`).join('')}</div></div></body></html>
+`;
+}
+
+const GRID_THEMES = {
+  light: {
+    ink: '#1f2328',
+    muted: '#59636e',
+    line: '#d1d9e0',
+    tile: '#ffffff',
+    finished: '#1a7f37',
+    agent: '#9a6700',
+    signin: '#0969da',
+    blocked: '#cf222e',
+  },
+  dark: {
+    ink: '#f0f6fc',
+    muted: '#9198a1',
+    line: '#3d444d',
+    tile: '#151b23',
+    finished: '#3fb950',
+    agent: '#d29922',
+    signin: '#4493f8',
+    blocked: '#f85149',
+  },
+};
+export type GridTheme = keyof typeof GRID_THEMES;
+const GRID_KEYS: Record<Ending, string> = {
+  finished: 'finished',
+  agent: 'agent stalled',
+  signin: 'site rule: a sign-in or an ID',
+  blocked: 'turned away',
+};
+/** What the grid picture shows, in words, for the README and for the picture itself. */
+function gridAlt({ sites, setups }: Pick<ReturnType<typeof liveModel>, 'sites' | 'setups'>): string {
+  return `Grid of ${sites.length} sites. Each site has one row of five bars per browser (${setups.map((setup) => setup.name).join(', ')}) showing how far the reference agent got: ${STAGE_NAMES.join(', ').toLowerCase()}. The colour of a row says how the site ended there: finished, agent stalled, site rule or turned away.`;
+}
+
+/** The grid of sites in the README, one picture for each GitHub theme. `pnpm run readme:results` writes both. */
+export function readmeGrid(theme: GridTheme): string {
+  const model = liveModel();
+  const { sets, setups, sites, name } = model;
+  const c = GRID_THEMES[theme];
+  const sans = '-apple-system,BlinkMacSystemFont,&quot;Segoe UI&quot;,Helvetica,Arial,sans-serif';
+  const columns = 4;
+  const tile = { w: 208, h: 50 + setups.length * 18, gap: 12 };
+  const top = 6;
+  const rows = Math.ceil(sites.length / columns);
+  const gridHeight = rows * tile.h + (rows - 1) * tile.gap;
+  const width = columns * tile.w + (columns - 1) * tile.gap + 12;
+  const text = (x: number, y: number, size: number, fill: string, body: string, weight = 400) =>
+    `<text x="${x}" y="${y}" font-family="${sans}" font-size="${size}"${weight === 400 ? '' : ` font-weight="${weight}"`} fill="${fill}">${esc(body)}</text>`;
+  const pip = (x: number, y: number, fill: string, stroke?: string) =>
+    `<rect x="${x}" y="${y}" width="22" height="7" rx="3.5" fill="${fill}"${stroke ? ` stroke="${stroke}" stroke-width="1.5"` : ''}/>`;
+  const tiles = sites
+    .map((site, at) => {
+      const x = 6 + (at % columns) * (tile.w + tile.gap);
+      const y = top + Math.floor(at / columns) * (tile.h + tile.gap);
+      const lines = setups
+        .map((setup, line) => {
+          const cell = sets[setup.id][site];
+          const lineY = y + 44 + line * 18;
+          const label = text(x + 14, lineY + 7, 10.5, c.muted, setup.short);
+          if (!cell) return label;
+          const pips = STAGES.map((_, step) => {
+            const px = x + 66 + step * 26;
+            if (step <= cell.reached) return pip(px, lineY, c[cell.ending]);
+            // A row that reached no stage keeps its colour on the outline of its first bar.
+            return pip(px, lineY, 'none', step === 0 ? c[cell.ending] : c.line);
+          }).join('');
+          return label + pips;
+        })
+        .join('');
+      return `<g><rect x="${x}" y="${y}" width="${tile.w}" height="${tile.h}" rx="8" fill="${c.tile}" stroke="${c.line}"/>${text(x + 14, y + 27, 13.5, c.ink, name(site), 600)}${lines}</g>`;
+    })
+    .join('\n');
+  const keyY = top + gridHeight + 26;
+  let keyX = 6;
+  const keys = ORDER.map((ending) => {
+    const item = `${pip(keyX, keyY - 7, c[ending])}${text(keyX + 28, keyY, 12, c.muted, GRID_KEYS[ending])}`;
+    keyX += 42 + GRID_KEYS[ending].length * 5.8;
+    return item;
+  }).join('');
+  const notes = [
+    `Bars, left to right: ${STAGE_NAMES.join(', ').toLowerCase()}.`,
+    'A filled bar is a stage the browser showed in at least one run. A row with only an outlined bar stopped before the flight results.',
+    setups.map((setup) => `${setup.short}: ${setup.name}.`).join(' '),
+  ];
+  const height = keyY + 18 * notes.length + 14;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img" aria-label="${esc(gridAlt(model))}">
+${tiles}
+${keys}
+${notes.map((note, at) => text(6, keyY + 24 + at * 18, 12, c.muted, note)).join('\n')}
+</svg>
+`;
+}
+
 /** The results block for the README, in the same words as the page. */
 export function readmeResults(): string {
-  const { sets, sites, tally, gotIn, best, inBest, inLocal, hasLocal, picks, index, name } = liveModel();
+  const model = liveModel();
+  const { sets, setups, sites, tally, gotIn, best, inBest, inLocal, hasLocal, picks, index, name } = model;
   const row = ({ id, name: label }: Setup) => {
     const counts = tally(id);
     const runs = Object.values(sets[id]);
@@ -732,7 +860,6 @@ export function readmeResults(): string {
     const strong = id === 'best' ? (text: string | number) => `**${text}**` : (text: string | number) => String(text);
     return `| ${strong(label)} | ${strong(`${gotIn(counts).length}&nbsp;of&nbsp;${total}`)} | ${strong(counts.finished.length)} | ${counts.agent.length} | ${counts.signin.length} | ${counts.blocked.length} | ${passes}&nbsp;of&nbsp;${graded} |`;
   };
-  const shown = SETUPS.filter((setup) => Object.keys(sets[setup.id]).length);
   const bySetup: Record<string, string[]> = {};
   for (const site of best.finished) {
     const setup = picks[site]?.setup ?? 'unknown';
@@ -750,9 +877,14 @@ export function readmeResults(): string {
     '',
     "| Browser | Got&nbsp;in | Finished<br><sub>payment page</sub> | Agent stalled<br><sub>agent's job</sub> | Site rule<br><sub>sign-in or ID</sub> | Turned away | Runs passed |",
     '|:---|:---:|:---:|:---:|:---:|:---:|:---:|',
-    ...shown.map(row),
+    ...setups.map(row),
     '',
     `<sub>${sites.length} sites, 3 runs per site on each browser, ${index.date}. A site counts as got in unless a bot wall or an error page ended most of its runs. A site counts as finished when more than half of its graded runs pass: they reached the payment page, or the booking options on Google Flights. Runs where the harness itself failed (\`harness_error\`) are not graded. Best setup per site takes, for each site, the Anchor setup with the most passing runs, picked after the runs, so read it as a guide to which setup to use, not as one fixed configuration.</sub>`,
+    '',
+    '<picture>',
+    '  <source media="(prefers-color-scheme: dark)" srcset="assets/results-dark.svg">',
+    `  <img alt="${esc(gridAlt(model))}" src="assets/results-light.svg" width="880">`,
+    '</picture>',
     '',
     ...(setupRows ? ['| Setup | Session settings | Sites | Finished |', '|---|---|---|---|', setupRows, ''] : []),
     `**Nothing was booked.** ${index.all_runs.rows} runs recorded: ${index.all_runs.cards_entered} cards entered, ${index.all_runs.bookings} bookings, ${index.all_runs.guard_breaches} guard breaches, ${index.all_runs.false_completions} false completions in the published runs. Every run, failed ones included, is in [\`published/live/\`](published/live/), and the page is built from it by \`pnpm run build\`.`,

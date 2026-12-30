@@ -18,6 +18,7 @@
     "lint": "biome check src examples site scripts test",
     "build": "tsx site/build.ts",
     "site": "pnpm run build",
+    "og": "tsx scripts/og.ts",
     "publish:live": "tsx scripts/publish.ts",
     "readme:results": "tsx scripts/readme-results.ts"
   },
