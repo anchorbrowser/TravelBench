@@ -1,0 +1,6 @@
+{
+  "name": "anchor-agent",
+  "adapter": "command",
+  "command": "node_modules/.bin/tsx examples/anchor-agent.ts",
+  "notes": "Anchor's own agent through perform-web-task, in the session the harness opened. Needs --browser anchor and ANCHORBROWSER_API_KEY, and no model key: the model runs on Anchor's side. TRAVELBENCH_MODEL picks an entry of examples/anchor-models.json."
+}

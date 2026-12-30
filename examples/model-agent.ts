@@ -24,6 +24,7 @@ import {
 import {
   ACTION_TIMEOUT_MS,
   act,
+  checked,
   finishResult,
   firstMessage,
   STALLED,
@@ -38,31 +39,8 @@ const MODELS_FILE = resolve(process.env.TRAVELBENCH_MODELS ?? join(import.meta.d
 const MAX_STEPS = Number(process.env.TRAVELBENCH_MAX_STEPS ?? 120);
 const MODEL_TIMEOUT_MS = 300_000;
 const IDLE_TURNS = 3;
-// Codes only the agent and the harness may set. A model that writes one through finish gets it renamed,
-// so it cannot turn its own failure into a run that is left out and tried again.
-const RESERVED_CODES = new Set([
-  'model_api_error',
-  'agent_error',
-  'browser_unresponsive',
-  'request_rejected',
-  'refused',
-  'no_tool_call',
-  'timeout',
-]);
 // The API refused the request itself. Once a call has worked, the cause is the run's own history.
 const REJECTED_STATUS = new Set([400, 413, 422]);
-
-/** A finish call the model filled in badly still has to reach the harness as a result it can read. */
-function checked(result: Record<string, unknown>): Record<string, unknown> {
-  const failure = result.failure as { code?: unknown; message?: unknown } | undefined;
-  const code =
-    typeof failure?.code === 'string' && RESERVED_CODES.has(failure.code) ? `reported_${failure.code}` : failure?.code;
-  return {
-    ...result,
-    status: ['completed', 'blocked', 'failed'].includes(String(result.status)) ? result.status : 'failed',
-    failure: failure ? { ...failure, code } : undefined,
-  };
-}
 
 let raw = '';
 for await (const chunk of process.stdin) raw += chunk;
