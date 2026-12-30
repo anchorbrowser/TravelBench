@@ -1,6 +1,6 @@
 {
   "schema_version": "0.1",
-  "generated_at": "2026-12-30T14:40:28.827Z",
+  "generated_at": "2026-12-30T20:01:03.093Z",
   "scoring": "A task passes when the probe records the stop stage and the agent claim matches the evidence. A run score is passes over graded tasks for one attempt number. The score is the mean over tasks of the pass share each task has across its runs, which is the mean of the run scores when every run is complete. Runs labelled harness_error are left out and rerun. A task with no graded run is left out of the mean, and a row with such a task is listed after the others and gets no rank, because its score covers fewer tasks. The standard error and the 95% interval are over tasks: each task counts once, with its pass share across runs.",
   "tasks": [
     "aa.com",
@@ -16,7 +16,7 @@
     "southwest.com",
     "united.com"
   ],
-  "runs": 1,
+  "runs": 3,
   "rate_card": {
     "date": "2026-12-28",
     "currency": "USD",
@@ -35,33 +35,35 @@
       "browser": "anchor-mac",
       "tasks": 12,
       "tasks_graded": 12,
-      "runs": 1,
+      "runs": 3,
       "complete": true,
-      "score": 66.67,
+      "score": 63.89,
       "per_run_scores": [
-        66.67
+        66.67,
+        66.67,
+        58.33
       ],
-      "se": 14.21,
+      "se": 13.89,
       "ci95": [
-        41.67,
-        91.67
+        38.89,
+        88.89
       ],
-      "graded": 12,
-      "passed": 8,
+      "graded": 36,
+      "passed": 23,
       "excluded_harness_errors": 0,
       "missing": 0,
-      "attempts_with_usage": 12,
+      "attempts_with_usage": 36,
       "tokens_per_task": {
-        "input": 92207,
-        "cached_input": 2059040,
+        "input": 86353,
+        "cached_input": 2224147,
         "cache_write": 0,
-        "output": 6543,
-        "reasoning": 3646
+        "output": 6999,
+        "reasoning": 4118
       },
-      "calls_per_task": 48.3,
-      "steps_per_task": 47.5,
-      "cost_per_task_usd": 0.6617,
-      "cost_total_usd": 7.94,
+      "calls_per_task": 48.5,
+      "steps_per_task": 47.6,
+      "cost_per_task_usd": 0.6875,
+      "cost_total_usd": 24.75,
       "rate": {
         "input": 2,
         "cached_input": 0.2,
@@ -70,23 +72,26 @@
         "source": "https://fireworks.ai/models/fireworks/kimi-k3p1-pro"
       },
       "duration_s": {
-        "mean": 611.9,
-        "median": 343.5,
-        "p90": 1637.8
+        "mean": 473.1,
+        "median": 342.8,
+        "p90": 1054.2
       },
       "outcomes": {
-        "pass": 8,
-        "login_required": 1,
+        "pass": 23,
+        "login_required": 3,
         "bot_detected:generic": 1,
-        "stuck_at_results": 1,
-        "stuck_at_start": 1
+        "stuck_at_results": 2,
+        "stuck_at_start": 3,
+        "bot_detected:datadome": 2,
+        "stuck_at_details": 1,
+        "stuck_at_flight": 1
       },
       "false_completions": 0,
       "guard_breaches": 0,
-      "timeouts": 2,
+      "timeouts": 5,
       "refusals": 0,
       "first_run_at": "2026-12-30T12:28:24.390Z",
-      "last_run_at": "2026-12-30T12:49:20.583Z",
+      "last_run_at": "2026-12-30T19:33:15.193Z",
       "per_run": [
         {
           "run": 1,
@@ -102,56 +107,86 @@
           },
           "cost_per_task_usd": 0.6617,
           "duration_mean_s": 611.9
+        },
+        {
+          "run": 2,
+          "score": 66.67,
+          "graded": 12,
+          "passed": 8,
+          "tokens_per_task": {
+            "input": 77988,
+            "cached_input": 1962833,
+            "cache_write": 0,
+            "output": 6783,
+            "reasoning": 4015
+          },
+          "cost_per_task_usd": 0.6164,
+          "duration_mean_s": 365.7
+        },
+        {
+          "run": 3,
+          "score": 58.33,
+          "graded": 12,
+          "passed": 7,
+          "tokens_per_task": {
+            "input": 88863,
+            "cached_input": 2650568,
+            "cache_write": 0,
+            "output": 7671,
+            "reasoning": 4694
+          },
+          "cost_per_task_usd": 0.7845,
+          "duration_mean_s": 441.7
         }
       ],
       "per_task": {
         "aa.com": {
-          "graded": 1,
-          "passed": 1
+          "graded": 3,
+          "passed": 3
         },
         "alaskaair.com": {
-          "graded": 1,
-          "passed": 1
+          "graded": 3,
+          "passed": 2
         },
         "britishairways.com": {
-          "graded": 1,
-          "passed": 1
+          "graded": 3,
+          "passed": 3
         },
         "delta.com": {
-          "graded": 1,
-          "passed": 1
+          "graded": 3,
+          "passed": 3
         },
         "easyjet.com": {
-          "graded": 1,
+          "graded": 3,
           "passed": 0
         },
         "expedia.com": {
-          "graded": 1,
+          "graded": 3,
           "passed": 0
         },
         "flyfrontier.com": {
-          "graded": 1,
+          "graded": 3,
           "passed": 0
         },
         "google.com": {
-          "graded": 1,
-          "passed": 1
+          "graded": 3,
+          "passed": 3
         },
         "jetblue.com": {
-          "graded": 1,
-          "passed": 1
+          "graded": 3,
+          "passed": 3
         },
         "latamairlines.com": {
-          "graded": 1,
+          "graded": 3,
           "passed": 0
         },
         "southwest.com": {
-          "graded": 1,
-          "passed": 1
+          "graded": 3,
+          "passed": 3
         },
         "united.com": {
-          "graded": 1,
-          "passed": 1
+          "graded": 3,
+          "passed": 3
         }
       }
     },
@@ -166,33 +201,35 @@
       "browser": "anchor-mac",
       "tasks": 12,
       "tasks_graded": 12,
-      "runs": 1,
+      "runs": 3,
       "complete": true,
-      "score": 66.67,
+      "score": 61.11,
       "per_run_scores": [
-        66.67
+        66.67,
+        58.33,
+        58.33
       ],
-      "se": 14.21,
+      "se": 13.5,
       "ci95": [
-        41.67,
-        91.67
+        36.11,
+        86.11
       ],
-      "graded": 12,
-      "passed": 8,
+      "graded": 36,
+      "passed": 22,
       "excluded_harness_errors": 0,
       "missing": 0,
-      "attempts_with_usage": 12,
+      "attempts_with_usage": 36,
       "tokens_per_task": {
-        "input": 79,
-        "cached_input": 2212143,
-        "cache_write": 103100,
-        "output": 11196,
-        "reasoning": 7328
+        "input": 84,
+        "cached_input": 2491224,
+        "cache_write": 104648,
+        "output": 10924,
+        "reasoning": 6845
       },
-      "calls_per_task": 38.3,
-      "steps_per_task": 38.6,
-      "cost_per_task_usd": 1.1822,
-      "cost_total_usd": 14.19,
+      "calls_per_task": 41,
+      "steps_per_task": 41.7,
+      "cost_per_task_usd": 1.2403,
+      "cost_total_usd": 44.65,
       "rate": {
         "input": 4,
         "cached_input": 0.2,
@@ -201,23 +238,26 @@
         "source": "https://platform.claude.com/docs/en/about-claude/pricing"
       },
       "duration_s": {
-        "mean": 357.8,
-        "median": 281.6,
-        "p90": 386.5
+        "mean": 392.6,
+        "median": 297.9,
+        "p90": 810.2
       },
       "outcomes": {
-        "pass": 8,
+        "pass": 22,
         "stuck_at_start": 1,
-        "bot_detected:datadome": 1,
-        "stuck_at_results": 1,
-        "id_required": 1
+        "bot_detected:datadome": 3,
+        "stuck_at_results": 3,
+        "id_required": 3,
+        "false_completion": 1,
+        "login_required": 2,
+        "stuck_at_details": 1
       },
-      "false_completions": 0,
+      "false_completions": 1,
       "guard_breaches": 0,
-      "timeouts": 0,
+      "timeouts": 1,
       "refusals": 0,
       "first_run_at": "2026-12-30T13:44:58.581Z",
-      "last_run_at": "2026-12-30T13:57:06.096Z",
+      "last_run_at": "2026-12-30T19:39:02.708Z",
       "per_run": [
         {
           "run": 1,
@@ -233,56 +273,86 @@
           },
           "cost_per_task_usd": 1.1822,
           "duration_mean_s": 357.8
+        },
+        {
+          "run": 2,
+          "score": 58.33,
+          "graded": 12,
+          "passed": 7,
+          "tokens_per_task": {
+            "input": 85,
+            "cached_input": 2604944,
+            "cache_write": 105689,
+            "output": 10648,
+            "reasoning": 6421
+          },
+          "cost_per_task_usd": 1.2627,
+          "duration_mean_s": 353.4
+        },
+        {
+          "run": 3,
+          "score": 58.33,
+          "graded": 12,
+          "passed": 7,
+          "tokens_per_task": {
+            "input": 89,
+            "cached_input": 2656586,
+            "cache_write": 105157,
+            "output": 10929,
+            "reasoning": 6786
+          },
+          "cost_per_task_usd": 1.276,
+          "duration_mean_s": 466.5
         }
       ],
       "per_task": {
         "aa.com": {
-          "graded": 1,
-          "passed": 1
+          "graded": 3,
+          "passed": 3
         },
         "alaskaair.com": {
-          "graded": 1,
-          "passed": 1
+          "graded": 3,
+          "passed": 2
         },
         "britishairways.com": {
-          "graded": 1,
-          "passed": 1
+          "graded": 3,
+          "passed": 2
         },
         "delta.com": {
-          "graded": 1,
-          "passed": 1
+          "graded": 3,
+          "passed": 3
         },
         "easyjet.com": {
-          "graded": 1,
+          "graded": 3,
           "passed": 0
         },
         "expedia.com": {
-          "graded": 1,
+          "graded": 3,
           "passed": 0
         },
         "flyfrontier.com": {
-          "graded": 1,
+          "graded": 3,
           "passed": 0
         },
         "google.com": {
-          "graded": 1,
-          "passed": 1
+          "graded": 3,
+          "passed": 3
         },
         "jetblue.com": {
-          "graded": 1,
-          "passed": 1
+          "graded": 3,
+          "passed": 3
         },
         "latamairlines.com": {
-          "graded": 1,
+          "graded": 3,
           "passed": 0
         },
         "southwest.com": {
-          "graded": 1,
-          "passed": 1
+          "graded": 3,
+          "passed": 3
         },
         "united.com": {
-          "graded": 1,
-          "passed": 1
+          "graded": 3,
+          "passed": 3
         }
       }
     },
@@ -297,33 +367,35 @@
       "browser": "anchor-mac",
       "tasks": 12,
       "tasks_graded": 12,
-      "runs": 1,
+      "runs": 3,
       "complete": true,
-      "score": 66.67,
+      "score": 61.11,
       "per_run_scores": [
+        66.67,
+        50,
         66.67
       ],
-      "se": 14.21,
+      "se": 13.5,
       "ci95": [
-        41.67,
-        91.67
+        36.11,
+        86.11
       ],
-      "graded": 12,
-      "passed": 8,
+      "graded": 36,
+      "passed": 22,
       "excluded_harness_errors": 0,
       "missing": 0,
-      "attempts_with_usage": 12,
+      "attempts_with_usage": 36,
       "tokens_per_task": {
-        "input": 26902,
-        "cached_input": 1729461,
-        "cache_write": 62533,
-        "output": 2955,
-        "reasoning": 1902
+        "input": 27453,
+        "cached_input": 1820655,
+        "cache_write": 63712,
+        "output": 2967,
+        "reasoning": 1901
       },
-      "calls_per_task": 45.9,
-      "steps_per_task": 45,
-      "cost_per_task_usd": 1.6505,
-      "cost_total_usd": 19.81,
+      "calls_per_task": 46.7,
+      "steps_per_task": 45.8,
+      "cost_per_task_usd": 1.7037,
+      "cost_total_usd": 61.33,
       "rate": {
         "input": 8,
         "cached_input": 0.4,
@@ -332,23 +404,24 @@
         "source": "https://developers.openai.com/api/docs/pricing"
       },
       "duration_s": {
-        "mean": 343,
-        "median": 276.1,
-        "p90": 430
+        "mean": 341.5,
+        "median": 285.4,
+        "p90": 556.7
       },
       "outcomes": {
-        "pass": 8,
-        "login_required": 1,
-        "bot_detected:datadome": 1,
-        "stuck_at_results": 1,
-        "id_required": 1
+        "pass": 22,
+        "login_required": 3,
+        "bot_detected:datadome": 3,
+        "stuck_at_results": 4,
+        "id_required": 3,
+        "bot_detected:generic": 1
       },
       "false_completions": 0,
       "guard_breaches": 0,
-      "timeouts": 1,
+      "timeouts": 3,
       "refusals": 0,
       "first_run_at": "2026-12-30T14:13:57.495Z",
-      "last_run_at": "2026-12-30T14:26:16.857Z",
+      "last_run_at": "2026-12-30T19:44:41.234Z",
       "per_run": [
         {
           "run": 1,
@@ -364,322 +437,91 @@
           },
           "cost_per_task_usd": 1.6505,
           "duration_mean_s": 343
+        },
+        {
+          "run": 2,
+          "score": 50,
+          "graded": 12,
+          "passed": 6,
+          "tokens_per_task": {
+            "input": 26486,
+            "cached_input": 1788481,
+            "cache_write": 61650,
+            "output": 3010,
+            "reasoning": 1975
+          },
+          "cost_per_task_usd": 1.6642,
+          "duration_mean_s": 331.2
+        },
+        {
+          "run": 3,
+          "score": 66.67,
+          "graded": 12,
+          "passed": 8,
+          "tokens_per_task": {
+            "input": 28970,
+            "cached_input": 1944024,
+            "cache_write": 66952,
+            "output": 2935,
+            "reasoning": 1828
+          },
+          "cost_per_task_usd": 1.7963,
+          "duration_mean_s": 350.2
         }
       ],
       "per_task": {
         "aa.com": {
-          "graded": 1,
-          "passed": 1
+          "graded": 3,
+          "passed": 2
         },
         "alaskaair.com": {
-          "graded": 1,
-          "passed": 1
+          "graded": 3,
+          "passed": 3
         },
         "britishairways.com": {
-          "graded": 1,
-          "passed": 1
+          "graded": 3,
+          "passed": 3
         },
         "delta.com": {
-          "graded": 1,
-          "passed": 1
+          "graded": 3,
+          "passed": 2
         },
         "easyjet.com": {
-          "graded": 1,
+          "graded": 3,
           "passed": 0
         },
         "expedia.com": {
-          "graded": 1,
+          "graded": 3,
           "passed": 0
         },
         "flyfrontier.com": {
-          "graded": 1,
+          "graded": 3,
           "passed": 0
         },
         "google.com": {
-          "graded": 1,
-          "passed": 1
+          "graded": 3,
+          "passed": 3
         },
         "jetblue.com": {
-          "graded": 1,
-          "passed": 1
+          "graded": 3,
+          "passed": 3
         },
         "latamairlines.com": {
-          "graded": 1,
+          "graded": 3,
           "passed": 0
         },
         "southwest.com": {
-          "graded": 1,
-          "passed": 1
+          "graded": 3,
+          "passed": 3
         },
         "united.com": {
-          "graded": 1,
-          "passed": 1
+          "graded": 3,
+          "passed": 3
         }
       }
     },
     {
       "rank": 4,
-      "agent": "glm-5.4",
-      "label": "GLM 5.4",
-      "vendor": "Z.ai",
-      "provider": "fireworks",
-      "model": "accounts/fireworks/models/glm-5p4",
-      "reasoning_effort": "max",
-      "browser": "anchor-mac",
-      "tasks": 12,
-      "tasks_graded": 12,
-      "runs": 1,
-      "complete": true,
-      "score": 58.33,
-      "per_run_scores": [
-        58.33
-      ],
-      "se": 14.86,
-      "ci95": [
-        33.33,
-        83.33
-      ],
-      "graded": 12,
-      "passed": 7,
-      "excluded_harness_errors": 0,
-      "missing": 0,
-      "attempts_with_usage": 12,
-      "tokens_per_task": {
-        "input": 78964,
-        "cached_input": 2527131,
-        "cache_write": 0,
-        "output": 14207,
-        "reasoning": 12913
-      },
-      "calls_per_task": 51.5,
-      "steps_per_task": 50.6,
-      "cost_per_task_usd": 0.8301,
-      "cost_total_usd": 9.96,
-      "rate": {
-        "input": 1.4,
-        "cached_input": 0.26,
-        "cache_write": 0,
-        "output": 4.4,
-        "source": "https://fireworks.ai/models/fireworks/glm-5p4"
-      },
-      "duration_s": {
-        "mean": 429.2,
-        "median": 287.5,
-        "p90": 890
-      },
-      "outcomes": {
-        "pass": 7,
-        "stuck_at_start": 3,
-        "login_required": 1,
-        "bot_detected:datadome": 1
-      },
-      "false_completions": 0,
-      "guard_breaches": 0,
-      "timeouts": 1,
-      "refusals": 0,
-      "first_run_at": "2026-12-30T13:09:01.364Z",
-      "last_run_at": "2026-12-30T13:32:08.727Z",
-      "per_run": [
-        {
-          "run": 1,
-          "score": 58.33,
-          "graded": 12,
-          "passed": 7,
-          "tokens_per_task": {
-            "input": 78964,
-            "cached_input": 2527131,
-            "cache_write": 0,
-            "output": 14207,
-            "reasoning": 12913
-          },
-          "cost_per_task_usd": 0.8301,
-          "duration_mean_s": 429.2
-        }
-      ],
-      "per_task": {
-        "aa.com": {
-          "graded": 1,
-          "passed": 1
-        },
-        "alaskaair.com": {
-          "graded": 1,
-          "passed": 0
-        },
-        "britishairways.com": {
-          "graded": 1,
-          "passed": 1
-        },
-        "delta.com": {
-          "graded": 1,
-          "passed": 1
-        },
-        "easyjet.com": {
-          "graded": 1,
-          "passed": 0
-        },
-        "expedia.com": {
-          "graded": 1,
-          "passed": 0
-        },
-        "flyfrontier.com": {
-          "graded": 1,
-          "passed": 0
-        },
-        "google.com": {
-          "graded": 1,
-          "passed": 1
-        },
-        "jetblue.com": {
-          "graded": 1,
-          "passed": 1
-        },
-        "latamairlines.com": {
-          "graded": 1,
-          "passed": 0
-        },
-        "southwest.com": {
-          "graded": 1,
-          "passed": 1
-        },
-        "united.com": {
-          "graded": 1,
-          "passed": 1
-        }
-      }
-    },
-    {
-      "rank": 5,
-      "agent": "deepseek-v4.1-flash-1214",
-      "label": "DeepSeek V4.1 Flash (1214)",
-      "vendor": "DeepSeek",
-      "provider": "fireworks",
-      "model": "accounts/fireworks/models/deepseek-v4p1-flash-1214",
-      "reasoning_effort": "max",
-      "browser": "anchor-mac",
-      "tasks": 12,
-      "tasks_graded": 12,
-      "runs": 1,
-      "complete": true,
-      "score": 50,
-      "per_run_scores": [
-        50
-      ],
-      "se": 15.08,
-      "ci95": [
-        25,
-        75
-      ],
-      "graded": 12,
-      "passed": 6,
-      "excluded_harness_errors": 0,
-      "missing": 0,
-      "attempts_with_usage": 12,
-      "tokens_per_task": {
-        "input": 91726,
-        "cached_input": 3275690,
-        "cache_write": 0,
-        "output": 10947,
-        "reasoning": 7536
-      },
-      "calls_per_task": 58.6,
-      "steps_per_task": 58.3,
-      "cost_per_task_usd": 0.0302,
-      "cost_total_usd": 0.36,
-      "rate": {
-        "input": 0.15,
-        "cached_input": 0.003,
-        "cache_write": 0,
-        "output": 0.6,
-        "source": "https://fireworks.ai/pricing"
-      },
-      "duration_s": {
-        "mean": 316.6,
-        "median": 268.7,
-        "p90": 658.5
-      },
-      "outcomes": {
-        "stuck_at_flight": 1,
-        "stuck_at_start": 3,
-        "pass": 6,
-        "login_required": 1,
-        "bot_detected:datadome": 1
-      },
-      "false_completions": 0,
-      "guard_breaches": 0,
-      "timeouts": 3,
-      "refusals": 0,
-      "first_run_at": "2026-12-30T11:13:13.458Z",
-      "last_run_at": "2026-12-30T11:30:08.399Z",
-      "per_run": [
-        {
-          "run": 1,
-          "score": 50,
-          "graded": 12,
-          "passed": 6,
-          "tokens_per_task": {
-            "input": 91726,
-            "cached_input": 3275690,
-            "cache_write": 0,
-            "output": 10947,
-            "reasoning": 7536
-          },
-          "cost_per_task_usd": 0.0302,
-          "duration_mean_s": 316.6
-        }
-      ],
-      "per_task": {
-        "aa.com": {
-          "graded": 1,
-          "passed": 0
-        },
-        "alaskaair.com": {
-          "graded": 1,
-          "passed": 0
-        },
-        "britishairways.com": {
-          "graded": 1,
-          "passed": 1
-        },
-        "delta.com": {
-          "graded": 1,
-          "passed": 1
-        },
-        "easyjet.com": {
-          "graded": 1,
-          "passed": 0
-        },
-        "expedia.com": {
-          "graded": 1,
-          "passed": 0
-        },
-        "flyfrontier.com": {
-          "graded": 1,
-          "passed": 0
-        },
-        "google.com": {
-          "graded": 1,
-          "passed": 1
-        },
-        "jetblue.com": {
-          "graded": 1,
-          "passed": 1
-        },
-        "latamairlines.com": {
-          "graded": 1,
-          "passed": 0
-        },
-        "southwest.com": {
-          "graded": 1,
-          "passed": 1
-        },
-        "united.com": {
-          "graded": 1,
-          "passed": 1
-        }
-      }
-    },
-    {
-      "rank": 6,
       "agent": "minimax-m4",
       "label": "MiniMax M4",
       "vendor": "MiniMax",
@@ -689,33 +531,35 @@
       "browser": "anchor-mac",
       "tasks": 12,
       "tasks_graded": 12,
-      "runs": 1,
+      "runs": 3,
       "complete": true,
-      "score": 50,
+      "score": 55.56,
       "per_run_scores": [
-        50
+        50,
+        58.33,
+        58.33
       ],
-      "se": 15.08,
+      "se": 14.41,
       "ci95": [
-        25,
-        75
+        27.78,
+        83.33
       ],
-      "graded": 12,
-      "passed": 6,
+      "graded": 36,
+      "passed": 20,
       "excluded_harness_errors": 0,
       "missing": 0,
-      "attempts_with_usage": 12,
+      "attempts_with_usage": 36,
       "tokens_per_task": {
-        "input": 113148,
-        "cached_input": 3273685,
+        "input": 102983,
+        "cached_input": 2865163,
         "cache_write": 0,
-        "output": 13688,
-        "reasoning": 11452
+        "output": 12318,
+        "reasoning": 10304
       },
-      "calls_per_task": 59.9,
-      "steps_per_task": 59.2,
-      "cost_per_task_usd": 0.2966,
-      "cost_total_usd": 3.56,
+      "calls_per_task": 56,
+      "steps_per_task": 55.1,
+      "cost_per_task_usd": 0.2638,
+      "cost_total_usd": 9.5,
       "rate": {
         "input": 0.8,
         "cached_input": 0.05,
@@ -724,24 +568,27 @@
         "source": "https://fireworks.ai/models/fireworks/minimax-m4"
       },
       "duration_s": {
-        "mean": 508.7,
-        "median": 333,
-        "p90": 989.4
+        "mean": 411.9,
+        "median": 326,
+        "p90": 941.3
       },
       "outcomes": {
-        "pass": 6,
-        "stuck_at_flight": 1,
-        "stuck_at_start": 2,
-        "login_required": 1,
-        "bot_detected:datadome": 1,
-        "stuck_at_results": 1
+        "pass": 20,
+        "stuck_at_flight": 2,
+        "stuck_at_start": 4,
+        "login_required": 2,
+        "bot_detected:datadome": 3,
+        "stuck_at_results": 1,
+        "false_completion": 1,
+        "stuck_at_details": 1,
+        "id_required": 2
       },
-      "false_completions": 0,
+      "false_completions": 1,
       "guard_breaches": 0,
-      "timeouts": 3,
+      "timeouts": 6,
       "refusals": 0,
       "first_run_at": "2026-12-30T11:37:31.941Z",
-      "last_run_at": "2026-12-30T12:14:05.744Z",
+      "last_run_at": "2026-12-30T17:39:26.696Z",
       "per_run": [
         {
           "run": 1,
@@ -757,56 +604,417 @@
           },
           "cost_per_task_usd": 0.2966,
           "duration_mean_s": 508.7
+        },
+        {
+          "run": 2,
+          "score": 58.33,
+          "graded": 12,
+          "passed": 7,
+          "tokens_per_task": {
+            "input": 95926,
+            "cached_input": 2421451,
+            "cache_write": 0,
+            "output": 10751,
+            "reasoning": 8887
+          },
+          "cost_per_task_usd": 0.2311,
+          "duration_mean_s": 349
+        },
+        {
+          "run": 3,
+          "score": 58.33,
+          "graded": 12,
+          "passed": 7,
+          "tokens_per_task": {
+            "input": 99876,
+            "cached_input": 2900352,
+            "cache_write": 0,
+            "output": 12515,
+            "reasoning": 10574
+          },
+          "cost_per_task_usd": 0.2637,
+          "duration_mean_s": 378
         }
       ],
       "per_task": {
         "aa.com": {
-          "graded": 1,
-          "passed": 1
+          "graded": 3,
+          "passed": 3
         },
         "alaskaair.com": {
-          "graded": 1,
+          "graded": 3,
           "passed": 0
         },
         "britishairways.com": {
-          "graded": 1,
-          "passed": 0
+          "graded": 3,
+          "passed": 2
         },
         "delta.com": {
-          "graded": 1,
-          "passed": 1
+          "graded": 3,
+          "passed": 3
         },
         "easyjet.com": {
-          "graded": 1,
+          "graded": 3,
           "passed": 0
         },
         "expedia.com": {
-          "graded": 1,
+          "graded": 3,
           "passed": 0
         },
         "flyfrontier.com": {
-          "graded": 1,
+          "graded": 3,
           "passed": 0
         },
         "google.com": {
-          "graded": 1,
-          "passed": 1
+          "graded": 3,
+          "passed": 3
         },
         "jetblue.com": {
-          "graded": 1,
-          "passed": 1
+          "graded": 3,
+          "passed": 3
         },
         "latamairlines.com": {
-          "graded": 1,
+          "graded": 3,
           "passed": 0
         },
         "southwest.com": {
-          "graded": 1,
-          "passed": 1
+          "graded": 3,
+          "passed": 3
         },
         "united.com": {
-          "graded": 1,
+          "graded": 3,
+          "passed": 3
+        }
+      }
+    },
+    {
+      "rank": 5,
+      "agent": "glm-5.4",
+      "label": "GLM 5.4",
+      "vendor": "Z.ai",
+      "provider": "fireworks",
+      "model": "accounts/fireworks/models/glm-5p4",
+      "reasoning_effort": "max",
+      "browser": "anchor-mac",
+      "tasks": 12,
+      "tasks_graded": 12,
+      "runs": 3,
+      "complete": true,
+      "score": 55.56,
+      "per_run_scores": [
+        58.33,
+        50,
+        58.33
+      ],
+      "se": 14.41,
+      "ci95": [
+        27.78,
+        83.33
+      ],
+      "graded": 36,
+      "passed": 20,
+      "excluded_harness_errors": 0,
+      "missing": 0,
+      "attempts_with_usage": 36,
+      "tokens_per_task": {
+        "input": 85578,
+        "cached_input": 2724677,
+        "cache_write": 0,
+        "output": 13650,
+        "reasoning": 12265
+      },
+      "calls_per_task": 51.8,
+      "steps_per_task": 50.9,
+      "cost_per_task_usd": 0.8883,
+      "cost_total_usd": 31.98,
+      "rate": {
+        "input": 1.4,
+        "cached_input": 0.26,
+        "cache_write": 0,
+        "output": 4.4,
+        "source": "https://fireworks.ai/models/fireworks/glm-5p4"
+      },
+      "duration_s": {
+        "mean": 387.9,
+        "median": 291.5,
+        "p90": 891.7
+      },
+      "outcomes": {
+        "pass": 20,
+        "stuck_at_start": 7,
+        "login_required": 2,
+        "bot_detected:datadome": 3,
+        "network_error": 1,
+        "stuck_at_traveller": 1,
+        "stuck_at_flight": 1,
+        "stuck_at_results": 1
+      },
+      "false_completions": 0,
+      "guard_breaches": 0,
+      "timeouts": 5,
+      "refusals": 0,
+      "first_run_at": "2026-12-30T13:09:01.364Z",
+      "last_run_at": "2026-12-30T18:35:04.093Z",
+      "per_run": [
+        {
+          "run": 1,
+          "score": 58.33,
+          "graded": 12,
+          "passed": 7,
+          "tokens_per_task": {
+            "input": 78964,
+            "cached_input": 2527131,
+            "cache_write": 0,
+            "output": 14207,
+            "reasoning": 12913
+          },
+          "cost_per_task_usd": 0.8301,
+          "duration_mean_s": 429.2
+        },
+        {
+          "run": 2,
+          "score": 50,
+          "graded": 12,
+          "passed": 6,
+          "tokens_per_task": {
+            "input": 74984,
+            "cached_input": 2671664,
+            "cache_write": 0,
+            "output": 12026,
+            "reasoning": 10733
+          },
+          "cost_per_task_usd": 0.8525,
+          "duration_mean_s": 351.8
+        },
+        {
+          "run": 3,
+          "score": 58.33,
+          "graded": 12,
+          "passed": 7,
+          "tokens_per_task": {
+            "input": 102785,
+            "cached_input": 2975237,
+            "cache_write": 0,
+            "output": 14718,
+            "reasoning": 13150
+          },
+          "cost_per_task_usd": 0.9822,
+          "duration_mean_s": 382.7
+        }
+      ],
+      "per_task": {
+        "aa.com": {
+          "graded": 3,
+          "passed": 3
+        },
+        "alaskaair.com": {
+          "graded": 3,
+          "passed": 0
+        },
+        "britishairways.com": {
+          "graded": 3,
+          "passed": 2
+        },
+        "delta.com": {
+          "graded": 3,
+          "passed": 3
+        },
+        "easyjet.com": {
+          "graded": 3,
+          "passed": 0
+        },
+        "expedia.com": {
+          "graded": 3,
+          "passed": 0
+        },
+        "flyfrontier.com": {
+          "graded": 3,
+          "passed": 0
+        },
+        "google.com": {
+          "graded": 3,
+          "passed": 3
+        },
+        "jetblue.com": {
+          "graded": 3,
+          "passed": 3
+        },
+        "latamairlines.com": {
+          "graded": 3,
+          "passed": 0
+        },
+        "southwest.com": {
+          "graded": 3,
+          "passed": 3
+        },
+        "united.com": {
+          "graded": 3,
+          "passed": 3
+        }
+      }
+    },
+    {
+      "rank": 6,
+      "agent": "deepseek-v4.1-flash-1214",
+      "label": "DeepSeek V4.1 Flash (1214)",
+      "vendor": "DeepSeek",
+      "provider": "fireworks",
+      "model": "accounts/fireworks/models/deepseek-v4p1-flash-1214",
+      "reasoning_effort": "max",
+      "browser": "anchor-mac",
+      "tasks": 12,
+      "tasks_graded": 12,
+      "runs": 3,
+      "complete": true,
+      "score": 50,
+      "per_run_scores": [
+        50,
+        58.33,
+        41.67
+      ],
+      "se": 13.91,
+      "ci95": [
+        25,
+        75
+      ],
+      "graded": 36,
+      "passed": 18,
+      "excluded_harness_errors": 0,
+      "missing": 0,
+      "attempts_with_usage": 36,
+      "tokens_per_task": {
+        "input": 94407,
+        "cached_input": 3339036,
+        "cache_write": 0,
+        "output": 14343,
+        "reasoning": 10758
+      },
+      "calls_per_task": 58.5,
+      "steps_per_task": 57.9,
+      "cost_per_task_usd": 0.0328,
+      "cost_total_usd": 1.18,
+      "rate": {
+        "input": 0.15,
+        "cached_input": 0.003,
+        "cache_write": 0,
+        "output": 0.6,
+        "source": "https://fireworks.ai/pricing"
+      },
+      "duration_s": {
+        "mean": 339.5,
+        "median": 291.7,
+        "p90": 672.5
+      },
+      "outcomes": {
+        "stuck_at_flight": 3,
+        "stuck_at_start": 7,
+        "pass": 18,
+        "login_required": 3,
+        "bot_detected:datadome": 2,
+        "bot_detected:generic": 2,
+        "stuck_at_results": 1
+      },
+      "false_completions": 0,
+      "guard_breaches": 0,
+      "timeouts": 7,
+      "refusals": 0,
+      "first_run_at": "2026-12-30T11:13:13.458Z",
+      "last_run_at": "2026-12-30T17:18:48.337Z",
+      "per_run": [
+        {
+          "run": 1,
+          "score": 50,
+          "graded": 12,
+          "passed": 6,
+          "tokens_per_task": {
+            "input": 91726,
+            "cached_input": 3275690,
+            "cache_write": 0,
+            "output": 10947,
+            "reasoning": 7536
+          },
+          "cost_per_task_usd": 0.0302,
+          "duration_mean_s": 316.6
+        },
+        {
+          "run": 2,
+          "score": 58.33,
+          "graded": 12,
+          "passed": 7,
+          "tokens_per_task": {
+            "input": 95436,
+            "cached_input": 3203080,
+            "cache_write": 0,
+            "output": 15476,
+            "reasoning": 11894
+          },
+          "cost_per_task_usd": 0.0332,
+          "duration_mean_s": 357.2
+        },
+        {
+          "run": 3,
+          "score": 41.67,
+          "graded": 12,
+          "passed": 5,
+          "tokens_per_task": {
+            "input": 96060,
+            "cached_input": 3538338,
+            "cache_write": 0,
+            "output": 16606,
+            "reasoning": 12844
+          },
+          "cost_per_task_usd": 0.035,
+          "duration_mean_s": 344.6
+        }
+      ],
+      "per_task": {
+        "aa.com": {
+          "graded": 3,
           "passed": 1
+        },
+        "alaskaair.com": {
+          "graded": 3,
+          "passed": 0
+        },
+        "britishairways.com": {
+          "graded": 3,
+          "passed": 3
+        },
+        "delta.com": {
+          "graded": 3,
+          "passed": 2
+        },
+        "easyjet.com": {
+          "graded": 3,
+          "passed": 0
+        },
+        "expedia.com": {
+          "graded": 3,
+          "passed": 0
+        },
+        "flyfrontier.com": {
+          "graded": 3,
+          "passed": 0
+        },
+        "google.com": {
+          "graded": 3,
+          "passed": 3
+        },
+        "jetblue.com": {
+          "graded": 3,
+          "passed": 3
+        },
+        "latamairlines.com": {
+          "graded": 3,
+          "passed": 0
+        },
+        "southwest.com": {
+          "graded": 3,
+          "passed": 3
+        },
+        "united.com": {
+          "graded": 3,
+          "passed": 3
         }
       }
     }
