@@ -177,7 +177,7 @@ function readBoard(board: unknown): ModelBoard {
 }
 
 /** The section says every row ran in one browser, so a board that mixes setups is refused. */
-function browserOf(rows: Row[], { esc, sessionConfig }: Helpers): { name: string; settings: string } {
+function browserOf(rows: Row[], sessionConfig: Helpers['sessionConfig']): { name: string; path: string | null } {
   const setup = rows[0].browser;
   if (rows.some((row) => row.browser !== setup) || setup.includes('+')) {
     throw new Error(
@@ -185,12 +185,12 @@ function browserOf(rows: Row[], { esc, sessionConfig }: Helpers): { name: string
     );
   }
   if (!setup.startsWith('anchor')) {
-    return { name: Object.hasOwn(BROWSERS, setup) ? BROWSERS[setup] : 'the same browser', settings: '' };
+    return { name: Object.hasOwn(BROWSERS, setup) ? BROWSERS[setup] : 'the same browser', path: null };
   }
   const file = sessionConfig(setup);
   return {
     name: file?.hardware === 'mac' ? 'the same Anchor session on Mac hardware' : 'the same Anchor browser session',
-    settings: file ? ` The session settings are in <code>${esc(file.path)}</code>.` : '',
+    path: file?.path ?? null,
   };
 }
 
@@ -750,31 +750,31 @@ ${body}
 }
 
 /** Returns the section's HTML, or an empty string when there is no board to show. */
-export function modelsSection(file: unknown, helpers: Helpers): string {
-  if (!file) return '';
-  const board = readBoard(file);
-  const { rows, runs, tasks } = board;
-  if (rows.length === 0) return '';
-  const { esc, repoUrl } = helpers;
-  const browser = browserOf(rows, helpers);
-  const marks = vendorMarks(rows, helpers);
+/** When the runs of a board were made: one day, or the first day to the last. */
+function datesOf(rows: Row[]): string {
   const started = rows.flatMap((row) => (row.started ? [row.started] : [])).sort()[0];
   const ended = rows
     .flatMap((row) => (row.ended ? [row.ended] : []))
     .sort()
     .at(-1);
-  const sameDay = started && ended && day(started) === day(ended);
-  const dates = started && ended ? (sameDay ? day(started) : `${day(started)} to ${day(ended)}`) : '';
-  const meta = [
+  if (!started || !ended) return '';
+  return day(started) === day(ended) ? day(started) : `${day(started)} to ${day(ended)}`;
+}
+
+/** What the board covers, in the few words that stand over it. */
+const coverage = ({ rows, runs, tasks }: ModelBoard): string[] =>
+  [
     plural(rows.length, 'model'),
     plural(tasks.length, 'site'),
     `${runs === 1 ? 'one run' : `${runs} runs`} per site`,
-    dates,
-  ]
-    .filter(Boolean)
-    .map((fact) => `<span>${fact}</span>`)
-    .join('');
+    datesOf(rows),
+  ].filter(Boolean);
 
+/**
+ * What the rows say together, as the sentences that follow the lead: how far apart the scores are, how far apart
+ * the costs, and which rows are not ranked. `name` writes a model's name for the place the sentences go to.
+ */
+function findings(rows: Row[], name: (row: Row) => string) {
   // Scores compare only when they cover the same sites, so the findings are read from the ranked rows.
   const ranked = rows.filter((row) => row.ranked);
   const unranked = rows.filter((row) => !row.ranked);
@@ -796,8 +796,17 @@ export function modelsSection(file: unknown, helpers: Helpers): string {
     unranked.length === 1
       ? 'is listed last without a rank: its score does'
       : 'are listed last without a rank: their scores do';
-  const held = unranked.length ? ` ${list(unranked.map((row) => esc(row.label)))} ${why} not cover every site.` : '';
+  const held = unranked.length ? ` ${list(unranked.map(name))} ${why} not cover every site.` : '';
+  return { ranked, scores, costs, text: `${close}${price}${held}` };
+}
 
+/** What stands first under the heading, on the page and in the README. */
+const lead = (browser: string, found: string) =>
+  `Here the browser stays the same and the model changes. Every model drove the same agent, with the same prompt, tools and limits, through ${browser}.${found}`;
+
+/** How the numbers were measured: a name and what to know about it, in plain sentences. */
+function measured(board: ModelBoard, { ranked, scores, costs }: ReturnType<typeof findings>): [string, string][] {
+  const { runs, tasks } = board;
   const tries = runs * tasks.length;
   const rate = board.rateDate ? ` at list prices read on ${day(board.rateDate)}` : '';
   const byCost = costs.length === ranked.length ? ' and are listed by cost, lowest first' : '';
@@ -806,7 +815,7 @@ export function modelsSection(file: unknown, helpers: Helpers): string {
     runs === 1
       ? 'The share of sites passed in one run, so a single try decides each site.'
       : `The share of sites passed, averaged over the ${runs} runs.`;
-  const method = [
+  return [
     ['Score', `${score}${shared}`],
     [
       'Interval',
@@ -815,15 +824,33 @@ export function modelsSection(file: unknown, helpers: Helpers): string {
     ['Cost', `Model tokens${rate}, with cached and uncached input priced apart. Browser time is not in it.`],
     ['Time', 'From the agent getting the task to its answer.'],
     ['What counts', 'Failed runs count in score, cost and time. Runs the harness could not grade are left out.'],
+  ];
+}
+
+export function modelsSection(file: unknown, helpers: Helpers): string {
+  if (!file) return '';
+  const board = readBoard(file);
+  const { rows } = board;
+  if (rows.length === 0) return '';
+  const { esc, repoUrl } = helpers;
+  const browser = browserOf(rows, helpers.sessionConfig);
+  const marks = vendorMarks(rows, helpers);
+  const meta = coverage(board)
+    .map((fact) => `<span>${fact}</span>`)
+    .join('');
+  const found = findings(rows, (row) => esc(row.label));
+  const settings = browser.path ? `The session settings are in <code>${esc(browser.path)}</code>.` : '';
+  const method = [
+    ...measured(board, found),
     [
       'Data',
-      `${browser.settings.trim()} <a href="${esc(repoUrl)}/tree/main/published/models">The table behind this section is in the repository.</a>`.trim(),
+      `${settings} <a href="${esc(repoUrl)}/tree/main/published/models">The table behind this section is in the repository.</a>`.trim(),
     ],
   ];
   const drawn = plot(rows, marks, esc);
   return `<section id="models" class="panel">
   ${marks.defs}
-  <div class="panel-head"><p class="eyebrow">${meta}</p><h2>Same browser, ${inWords(rows.length)} ${rows.length === 1 ? 'model' : 'models'}: who reaches the payment page, and at what cost?</h2><p>Here the browser stays the same and the model changes. Every model drove the same agent, with the same prompt, tools and limits, through ${browser.name}.${close}${price}${held}</p></div>
+  <div class="panel-head"><p class="eyebrow">${meta}</p><h2>Same browser, ${inWords(rows.length)} ${rows.length === 1 ? 'model' : 'models'}: who reaches the payment page, and at what cost?</h2><p>${lead(browser.name, found.text)}</p></div>
   <div class="m-card">
   ${picks(rows, marks, esc)}
   <div class="m-main${drawn.html ? '' : ' m-solo'}">
@@ -834,4 +861,76 @@ export function modelsSection(file: unknown, helpers: Helpers): string {
   ${siteGrid(board, marks, helpers)}
   <details class="m-method" open><summary>How this was measured</summary><dl>${method.map(([term, text]) => `<div><dt>${term}</dt><dd>${text}</dd></div>`).join('')}</dl></details>
 </section>`;
+}
+
+/** A cell of a Markdown table. A bar in a name would end the cell. */
+const cell = (text: string) => text.replace(/\|/g, '\\|');
+
+/**
+ * The board as the README shows it, in the words of the page: the heading, what was held still, the table, and
+ * how the numbers were measured. Empty when there is no board row to show.
+ *
+ * `page` is the address of the Models section on the results page, `folder` the board's folder in the
+ * repository, and `note` anything more to say about the data.
+ */
+export function readmeModels(
+  file: unknown,
+  options: { sessionConfig: Helpers['sessionConfig']; page: string; folder: string; note?: string }
+): string {
+  if (!file) return '';
+  const board = readBoard(file);
+  const { rows } = board;
+  if (rows.length === 0) return '';
+  const browser = browserOf(rows, options.sessionConfig);
+  const found = findings(rows, (row) => row.label);
+  const intervals = rows.some((row) => row.ci95);
+  const runByRun = rows.some((row) => row.runScores.length > 1);
+  const head = [
+    'Rank',
+    'Model',
+    'Sites passed',
+    ...(intervals ? ['95% interval'] : []),
+    ...(runByRun ? ['Run by run'] : []),
+    'Cost per site',
+    'Time per site',
+  ];
+  const lines = rows.map((row) => {
+    const cost = AXES.cost.of(row);
+    const seconds = AXES.time.of(row);
+    const gap = row.ranked ? (row.open > 0 ? ` (${plural(row.open, 'run')} not graded)` : '') : ' (not ranked)';
+    return [
+      row.rank ?? '',
+      `${cell(row.label)}${gap}`,
+      `${round1(row.score)}%`,
+      ...(intervals ? [row.ci95 ? `${round1(row.ci95[0])} to ${round1(row.ci95[1])}` : ''] : []),
+      ...(runByRun ? [row.runScores.map((score) => round1(score)).join(', ')] : []),
+      cost > 0 ? money(cost) : 'n/a',
+      seconds > 0 ? `${Math.round(seconds)} s` : 'n/a',
+    ];
+  });
+  const table = [head, head.map((_, column) => (column === 1 ? ':---' : ':---:')), ...lines]
+    .map((line) => `| ${line.join(' | ')} |`)
+    .join('\n');
+  const settings = browser.path ? `The session settings are in [\`${browser.path}\`](${browser.path}). ` : '';
+  const note = options.note ? ` ${options.note}` : '';
+  const facts = [
+    ...measured(board, found),
+    ['Data', `${settings}The table behind this board is in [\`${options.folder}\`](${options.folder}).${note}`],
+  ];
+  return [
+    `### Same browser, ${inWords(rows.length)} ${rows.length === 1 ? 'model' : 'models'}`,
+    '',
+    lead(browser.name, found.text),
+    '',
+    table,
+    '',
+    `${capital(coverage(board).join(', '))}. The plot of score against cost and time, and the grid of which model passed which site, are on the [results page](${options.page}).`,
+    '',
+    '<details>',
+    '<summary>How this was measured</summary>',
+    '',
+    ...facts.map(([term, text]) => `- **${term}.** ${text}`),
+    '',
+    '</details>',
+  ].join('\n');
 }

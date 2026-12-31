@@ -47,6 +47,6 @@ pnpm bench validate
 
 ## Results
 
-The files in `published/` are generated from recorded runs by `pnpm publish:live`. Please do not edit them by hand. The results block in the README and `assets/results-*.svg` come from `pnpm run readme:results`, and `site/og.html` with `site/og.png` from `pnpm run og`. The tests fail when one of them is behind the published runs.
+The files in `published/` are generated from recorded runs by `pnpm publish:live`. Please do not edit them by hand. The results block and the model board in the README and `assets/results-*.svg` come from `pnpm run readme:results`, and `site/og.html` with `site/og.png` from `pnpm run og`. The tests fail when one of them is behind the published runs.
 
 By contributing you agree that your work is licensed under [Apache-2.0](LICENSE).

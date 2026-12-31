@@ -1,21 +1,26 @@
-<div align="center">
+<p align="center">
+  <img alt="TravelBench, by Anchor. An open-source harness that runs your travel agent on real airline sites, grades it from the browser, and never books." src="assets/banner.png" width="880">
+</p>
 
-<img alt="TravelBench, by Anchor. An open-source harness that runs your travel agent on real airline sites, grades it from the browser, and never books." src="assets/banner.png" width="880">
+<p align="center">
+  <a href="LICENSE"><img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-1a7f37"></a>
+  <img alt="Node 22.18 or newer" src="https://img.shields.io/badge/node-%E2%89%A5%2022.18-1a7f37">
+  <a href="https://anchorbrowser.io"><img alt="Built by Anchor Browser" src="https://img.shields.io/badge/built%20by-Anchor%20Browser-0969da"></a>
+  <img alt="12 real airline and travel sites" src="https://img.shields.io/badge/sites-12%20real%20sites-0969da">
+  <img alt="Works with any agent over CDP, HTTP or a command" src="https://img.shields.io/badge/agents-CDP%20%C2%B7%20HTTP%20%C2%B7%20CLI-0969da">
+  <img alt="Safe to run: nothing is booked" src="https://img.shields.io/badge/safe%20to%20run-nothing%20booked-1a7f37">
+</p>
 
-<br>
-
-<a href="LICENSE"><img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-1a7f37"></a>
-<img alt="Node 22.18 or newer" src="https://img.shields.io/badge/node-%E2%89%A5%2022.18-1a7f37">
-<a href="https://anchorbrowser.io"><img alt="Built by Anchor Browser" src="https://img.shields.io/badge/built%20by-Anchor%20Browser-0969da"></a>
-<img alt="12 real airline and travel sites" src="https://img.shields.io/badge/sites-12%20real%20sites-0969da">
-<img alt="Works with any agent over CDP, HTTP or a command" src="https://img.shields.io/badge/agents-CDP%20%C2%B7%20HTTP%20%C2%B7%20CLI-0969da">
-<img alt="Safe to run: nothing is booked" src="https://img.shields.io/badge/safe%20to%20run-nothing%20booked-1a7f37">
-
-<br><br>
-
-[Results](#results-so-far) · [Quick start](#quick-start) · [How it works](#how-it-works) · [Connect your agent](#connect-your-agent) · [Compare models](#compare-models) · [Compare browsers](#compare-browsers) · [Simulator](#simulator) · [Known limits](#known-limits)
-
-</div>
+<p align="center">
+  <a href="#results-so-far">Results</a> ·
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#how-it-works">How it works</a> ·
+  <a href="#connect-your-agent">Connect your agent</a> ·
+  <a href="#compare-models">Compare models</a> ·
+  <a href="#compare-browsers">Compare browsers</a> ·
+  <a href="#simulator">Simulator</a> ·
+  <a href="#known-limits">Known limits</a>
+</p>
 
 TravelBench hands your agent a one-way flight to book on a real airline or travel site, watches the browser while the agent works, and tells you how far it got and why it stopped. It runs in an [Anchor](https://anchorbrowser.io) cloud browser by default, so a failed run tells you about your agent, not about a bot wall in front of it.
 
@@ -34,18 +39,20 @@ The same results as a page, with session recordings and the model board: [travel
 <!-- results:begin -->
 **Anchor got in at 11 of 12 sites: no bot wall or error page stopped most runs.** Once in, the agent finished at 7: it reached the payment page, or on Google Flights, which sells through others, the booking options. 2 stopped on an agent stall and 2 on a site rule (a sign-in or a government ID). 1 turned the agent away in most runs, even on the best setup.
 
-| Browser | Got&nbsp;in | Finished<br><sub>payment page</sub> | Agent stalled<br><sub>agent's job</sub> | Site rule<br><sub>sign-in or ID</sub> | Turned away | Runs passed |
+| Browser | Got&nbsp;in | Finished | Agent stalled | Site rule | Turned away | Runs passed |
 |:---|:---:|:---:|:---:|:---:|:---:|:---:|
 | **Anchor, best setup per site** | **11&nbsp;of&nbsp;12** | **7** | 2 | 2 | 1 | 23&nbsp;of&nbsp;36 |
 | Anchor on Mac hardware | 11&nbsp;of&nbsp;12 | 7 | 2 | 2 | 1 | 21&nbsp;of&nbsp;36 |
 | Anchor, proxy with extra stealth | 10&nbsp;of&nbsp;12 | 6 | 2 | 2 | 2 | 19&nbsp;of&nbsp;36 |
 
-<sub>12 sites, 3 runs per site on each browser, 2026-12-17. A site counts as got in unless a bot wall or an error page ended most of its runs. A site counts as finished when more than half of its graded runs pass: they reached the payment page, or the booking options on Google Flights. Runs where the harness itself failed (`harness_error`) are not graded. Best setup per site takes, for each site, the Anchor setup with the most passing runs, picked after the runs, so read it as a guide to which setup to use, not as one fixed configuration.</sub>
+12 sites, 3 runs per site on each browser, 17 December 2026. A site counts as got in unless a bot wall or an error page ended most of its runs. A site counts as finished when more than half of its graded runs pass: they reached the payment page, or the booking options on Google Flights. Runs where the harness itself failed (`harness_error`) are not graded. Best setup per site takes, for each site, the Anchor setup with the most passing runs, picked after the runs, so read it as a guide to which setup to use, not as one fixed configuration.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/results-dark.svg">
-  <img alt="Grid of 12 sites. Each site has one row of five bars per browser (Anchor, best setup per site, Anchor on Mac hardware, Anchor, proxy with extra stealth) showing how far the reference agent got: flight results, flight chosen, traveller form, details accepted, payment page. The colour of a row says how the site ended there: finished, agent stalled, site rule or turned away." src="assets/results-light.svg" width="880">
-</picture>
+<p>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/results-dark.svg">
+    <img alt="Grid of 12 sites. Each site has one row of five bars per browser (Anchor, best setup per site, Anchor on Mac hardware, Anchor, proxy with extra stealth) showing how far the reference agent got: flight results, flight chosen, traveller form, details accepted, payment page. The colour of a row says how the site ended there: finished, agent stalled, site rule or turned away." src="assets/results-light.svg" width="880">
+  </picture>
+</p>
 
 | Setup | Session settings | Sites | Finished |
 |---|---|---|---|
@@ -54,6 +61,35 @@ The same results as a page, with session recordings and the model board: [travel
 
 **Nothing was booked.** 72 runs recorded: 0 cards entered, 0 bookings, 0 guard breaches, 3 false completions in the published runs. Every run, failed ones included, is in [`published/live/`](published/live/), and the page is built from it by `pnpm run build`.
 <!-- results:end -->
+
+<!-- models:begin -->
+### Same browser, six models
+
+Here the browser stays the same and the model changes. Every model drove the same agent, with the same prompt, tools and limits, through the same Anchor session on Mac hardware. The scores sit within 13.9 points of each other, and their 95% intervals overlap. The cost per site differs 52-fold.
+
+| Rank | Model | Sites passed | 95% interval | Run by run | Cost per site | Time per site |
+| :---: | :--- | :---: | :---: | :---: | :---: | :---: |
+| 1 | Kimi K3.1 Pro | 63.9% | 38.9 to 88.9 | 66.7, 66.7, 58.3 | $0.69 | 473 s |
+| 2 | Claude Opus 5.6 | 61.1% | 36.1 to 86.1 | 66.7, 58.3, 58.3 | $1.24 | 393 s |
+| 2 | GPT-6.3 Astra | 61.1% | 36.1 to 86.1 | 66.7, 50, 66.7 | $1.70 | 342 s |
+| 4 | MiniMax M4 | 55.6% | 27.8 to 83.3 | 50, 58.3, 58.3 | $0.26 | 412 s |
+| 4 | GLM 5.4 | 55.6% | 27.8 to 83.3 | 58.3, 50, 58.3 | $0.89 | 388 s |
+| 6 | DeepSeek V4.1 Flash (1214) | 50% | 25 to 75 | 50, 58.3, 41.7 | $0.033 | 340 s |
+
+6 models, 12 sites, 3 runs per site, 30 December 2026. The plot of score against cost and time, and the grid of which model passed which site, are on the [results page](https://travel.assistantanalysis.com/#models).
+
+<details>
+<summary>How this was measured</summary>
+
+- **Score.** The share of sites passed, averaged over the 3 runs. Models on the same score share a rank and are listed by cost, lowest first.
+- **Interval.** 95%, over sites, so 36 runs are not read as 36 independent tries.
+- **Cost.** Model tokens at list prices read on 28 December 2026, with cached and uncached input priced apart. Browser time is not in it.
+- **Time.** From the agent getting the task to its answer.
+- **What counts.** Failed runs count in score, cost and time. Runs the harness could not grade are left out.
+- **Data.** The session settings are in [`configs/anchor/mac.json`](configs/anchor/mac.json). The table behind this board is in [`published/models/`](published/models/).
+
+</details>
+<!-- models:end -->
 
 ## Quick start
 
@@ -79,17 +115,21 @@ The command prints the outcome of each run and the path of an HTML report with e
 
 ## How it works
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/how-it-works-dark.svg">
-  <img alt="Your agent drives a browser over CDP on a real airline site. A second, read-only CDP client called the probe watches pages and network requests and records each stage. The verdict compares the probe's evidence with the agent's own claim. Card tokenization, booking and fare hold requests are blocked." src="assets/how-it-works-light.svg" width="880">
-</picture>
+<p>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/how-it-works-dark.svg">
+    <img alt="Your agent drives a browser over CDP on a real airline site. A second, read-only CDP client called the probe watches pages and network requests and records each stage. The verdict compares the probe's evidence with the agent's own claim. Card tokenization, booking and fare hold requests are blocked." src="assets/how-it-works-light.svg" width="880">
+  </picture>
+</p>
 
 Your agent connects to a browser over the Chrome DevTools Protocol and books. The probe is a second connection to the same browser. It never clicks or types. It records each stage the first time the evidence appears, takes a screenshot, and keeps the last page state so a failed run gets a reason. When the agent returns, the harness compares the agent's claim with the probe's evidence and writes one verdict.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/stages-dark.svg">
-  <img alt="Five stages in order: flight results, flight chosen, traveller form, details accepted, payment page. Runs stop at the payment page. Each stage is recorded only when the browser shows evidence for it." src="assets/stages-light.svg" width="880">
-</picture>
+<p>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/stages-dark.svg">
+    <img alt="Five stages in order: flight results, flight chosen, traveller form, details accepted, payment page. Runs stop at the payment page. Each stage is recorded only when the browser shows evidence for it." src="assets/stages-light.svg" width="880">
+  </picture>
+</p>
 
 | Stage | Counts when the browser shows |
 |---|---|
@@ -317,7 +357,7 @@ results/<out>/
                      and recording.mp4 on the anchor backend
 ```
 
-Running again with the same `--out` skips runs that already have a result; `--force` repeats them. `pnpm publish:live --batch DIR ...` turns result folders into [`published/live/`](published/live/), and `pnpm run build` builds the results page from it. Vercel builds the public copy from `main` on a machine without `ffprobe`, so it takes each recording's length from `site/recording-durations.json`. After adding or replacing a recording, run `pnpm run build` where `ffprobe` is installed and commit that file. After publishing new runs, `pnpm run readme:results` rewrites the results block and the grid under it, and `pnpm run og` the picture that a shared link to the page shows.
+Running again with the same `--out` skips runs that already have a result; `--force` repeats them. `pnpm publish:live --batch DIR ...` turns result folders into [`published/live/`](published/live/), and `pnpm run build` builds the results page from it. Vercel builds the public copy from `main` on a machine without `ffprobe`, so it takes each recording's length from `site/recording-durations.json`. After adding or replacing a recording, run `pnpm run build` where `ffprobe` is installed and commit that file. After publishing new runs or a new model board, `pnpm run readme:results` rewrites the results block, the grid under it and the model board in this README, and `pnpm run og` the picture that a shared link to the page shows.
 
 ## Known limits
 
