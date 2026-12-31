@@ -141,6 +141,7 @@ test('the model board of the README is the published board, row for row', () => 
     const cells = lines[at].split('|').map((cell) => cell.trim());
     assert.equal(cells[2], row.label);
     assert.equal(cells[3], `${shown(row.score)}%`);
+    assert.equal(cells[5], `${row.passed}&nbsp;of&nbsp;${row.graded}`);
     // Models on the same score share a rank: the rank is one more than the number of models above.
     assert.equal(Number(cells[1]), 1 + expected.filter((other) => other.score > row.score).length);
     // The score is the share of graded runs that passed when every run of the row is graded.

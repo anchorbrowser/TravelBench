@@ -864,7 +864,9 @@ export function modelsSection(file: unknown, helpers: Helpers): string {
 }
 
 /** A cell of a Markdown table. A bar in a name would end the cell. */
-const cell = (text: string) => text.replace(/\|/g, '\\|');
+const mdCell = (text: string) => text.replace(/\|/g, '\\|');
+/** A number with its unit, or a column's name: kept on one line, so a narrow table wraps the model names only. */
+const whole = (text: string) => text.replace(/ /g, '&nbsp;');
 
 /**
  * The board as the README shows it, in the words of the page: the heading, what was held still, the table, and
@@ -884,28 +886,27 @@ export function readmeModels(
   const browser = browserOf(rows, options.sessionConfig);
   const found = findings(rows, (row) => row.label);
   const intervals = rows.some((row) => row.ci95);
-  const runByRun = rows.some((row) => row.runScores.length > 1);
   const head = [
     'Rank',
     'Model',
-    'Sites passed',
+    'Score',
     ...(intervals ? ['95% interval'] : []),
-    ...(runByRun ? ['Run by run'] : []),
-    'Cost per site',
-    'Time per site',
-  ];
+    'Runs passed',
+    'Cost/site',
+    'Time/site',
+  ].map(whole);
   const lines = rows.map((row) => {
     const cost = AXES.cost.of(row);
     const seconds = AXES.time.of(row);
     const gap = row.ranked ? (row.open > 0 ? ` (${plural(row.open, 'run')} not graded)` : '') : ' (not ranked)';
     return [
-      row.rank ?? '',
-      `${cell(row.label)}${gap}`,
+      String(row.rank ?? ''),
+      `${mdCell(row.label)}${gap}`,
       `${round1(row.score)}%`,
-      ...(intervals ? [row.ci95 ? `${round1(row.ci95[0])} to ${round1(row.ci95[1])}` : ''] : []),
-      ...(runByRun ? [row.runScores.map((score) => round1(score)).join(', ')] : []),
+      ...(intervals ? [row.ci95 ? whole(`${round1(row.ci95[0])} to ${round1(row.ci95[1])}`) : ''] : []),
+      whole(`${row.passed} of ${row.graded}`),
       cost > 0 ? money(cost) : 'n/a',
-      seconds > 0 ? `${Math.round(seconds)} s` : 'n/a',
+      seconds > 0 ? whole(`${Math.round(seconds)} s`) : 'n/a',
     ];
   });
   const table = [head, head.map((_, column) => (column === 1 ? ':---' : ':---:')), ...lines]

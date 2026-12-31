@@ -16,8 +16,8 @@
   <a href="#quick-start">Quick start</a> ·
   <a href="#how-it-works">How it works</a> ·
   <a href="#connect-your-agent">Connect your agent</a> ·
-  <a href="#compare-models">Compare models</a> ·
-  <a href="#compare-browsers">Compare browsers</a> ·
+  <a href="#compare-models">Models</a> ·
+  <a href="#compare-browsers">Browsers</a> ·
   <a href="#simulator">Simulator</a> ·
   <a href="#known-limits">Known limits</a>
 </p>
@@ -39,7 +39,7 @@ The same results as a page, with session recordings and the model board: [travel
 <!-- results:begin -->
 **Anchor got in at 11 of 12 sites: no bot wall or error page stopped most runs.** Once in, the agent finished at 7: it reached the payment page, or on Google Flights, which sells through others, the booking options. 2 stopped on an agent stall and 2 on a site rule (a sign-in or a government ID). 1 turned the agent away in most runs, even on the best setup.
 
-| Browser | Got&nbsp;in | Finished | Agent stalled | Site rule | Turned away | Runs passed |
+| Browser | Got&nbsp;in | Finished | Agent&nbsp;stalled | Site&nbsp;rule | Turned&nbsp;away | Runs&nbsp;passed |
 |:---|:---:|:---:|:---:|:---:|:---:|:---:|
 | **Anchor, best setup per site** | **11&nbsp;of&nbsp;12** | **7** | 2 | 2 | 1 | 23&nbsp;of&nbsp;36 |
 | Anchor on Mac hardware | 11&nbsp;of&nbsp;12 | 7 | 2 | 2 | 1 | 21&nbsp;of&nbsp;36 |
@@ -67,14 +67,14 @@ The same results as a page, with session recordings and the model board: [travel
 
 Here the browser stays the same and the model changes. Every model drove the same agent, with the same prompt, tools and limits, through the same Anchor session on Mac hardware. The scores sit within 13.9 points of each other, and their 95% intervals overlap. The cost per site differs 52-fold.
 
-| Rank | Model | Sites passed | 95% interval | Run by run | Cost per site | Time per site |
+| Rank | Model | Score | 95%&nbsp;interval | Runs&nbsp;passed | Cost/site | Time/site |
 | :---: | :--- | :---: | :---: | :---: | :---: | :---: |
-| 1 | Kimi K3.1 Pro | 63.9% | 38.9 to 88.9 | 66.7, 66.7, 58.3 | $0.69 | 473 s |
-| 2 | Claude Opus 5.6 | 61.1% | 36.1 to 86.1 | 66.7, 58.3, 58.3 | $1.24 | 393 s |
-| 2 | GPT-6.3 Astra | 61.1% | 36.1 to 86.1 | 66.7, 50, 66.7 | $1.70 | 342 s |
-| 4 | MiniMax M4 | 55.6% | 27.8 to 83.3 | 50, 58.3, 58.3 | $0.26 | 412 s |
-| 4 | GLM 5.4 | 55.6% | 27.8 to 83.3 | 58.3, 50, 58.3 | $0.89 | 388 s |
-| 6 | DeepSeek V4.1 Flash (1214) | 50% | 25 to 75 | 50, 58.3, 41.7 | $0.033 | 340 s |
+| 1 | Kimi K3.1 Pro | 63.9% | 38.9&nbsp;to&nbsp;88.9 | 23&nbsp;of&nbsp;36 | $0.69 | 473&nbsp;s |
+| 2 | Claude Opus 5.6 | 61.1% | 36.1&nbsp;to&nbsp;86.1 | 22&nbsp;of&nbsp;36 | $1.24 | 393&nbsp;s |
+| 2 | GPT-6.3 Astra | 61.1% | 36.1&nbsp;to&nbsp;86.1 | 22&nbsp;of&nbsp;36 | $1.70 | 342&nbsp;s |
+| 4 | MiniMax M4 | 55.6% | 27.8&nbsp;to&nbsp;83.3 | 20&nbsp;of&nbsp;36 | $0.26 | 412&nbsp;s |
+| 4 | GLM 5.4 | 55.6% | 27.8&nbsp;to&nbsp;83.3 | 20&nbsp;of&nbsp;36 | $0.89 | 388&nbsp;s |
+| 6 | DeepSeek V4.1 Flash (1214) | 50% | 25&nbsp;to&nbsp;75 | 18&nbsp;of&nbsp;36 | $0.033 | 340&nbsp;s |
 
 6 models, 12 sites, 3 runs per site, 30 December 2026. The plot of score against cost and time, and the grid of which model passed which site, are on the [results page](https://travel.assistantanalysis.com/#models).
 
