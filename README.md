@@ -41,9 +41,9 @@ The same results as a page, with session recordings and the model board: [travel
 
 | Browser | Got&nbsp;in | Finished | Agent stalled | Site rule | Turned away | Runs passed |
 |:---|:---:|:---:|:---:|:---:|:---:|:---:|
-| **Anchor, best setup per site** | **11&nbsp;of&nbsp;12** | **7** | 2 | 2 | 1 | 23&nbsp;of&nbsp;36 |
-| Anchor on Mac hardware | 11&nbsp;of&nbsp;12 | 7 | 2 | 2 | 1 | 21&nbsp;of&nbsp;36 |
-| Anchor, proxy with extra stealth | 10&nbsp;of&nbsp;12 | 6 | 2 | 2 | 2 | 19&nbsp;of&nbsp;36 |
+| **Anchor,&nbsp;best&nbsp;setup&nbsp;per&nbsp;site** | **11&nbsp;of&nbsp;12** | **7** | 2 | 2 | 1 | 23&nbsp;of&nbsp;36 |
+| Anchor&nbsp;on&nbsp;Mac&nbsp;hardware | 11&nbsp;of&nbsp;12 | 7 | 2 | 2 | 1 | 21&nbsp;of&nbsp;36 |
+| Anchor,&nbsp;proxy&nbsp;with&nbsp;extra&nbsp;stealth | 10&nbsp;of&nbsp;12 | 6 | 2 | 2 | 2 | 19&nbsp;of&nbsp;36 |
 
 12 sites, 3 runs per site on each browser, 17 December 2026. A site counts as got in unless a bot wall or an error page ended most of its runs. A site counts as finished when more than half of its graded runs pass: they reached the payment page, or the booking options on Google Flights. Runs where the harness itself failed (`harness_error`) are not graded. Best setup per site takes, for each site, the Anchor setup with the most passing runs, picked after the runs, so read it as a guide to which setup to use, not as one fixed configuration.
 
@@ -69,12 +69,12 @@ Here the browser stays the same and the model changes. Every model drove the sam
 
 | Rank | Model | Score | 95% interval | Runs passed | Cost/site | Time/site |
 | :---: | :--- | :---: | :---: | :---: | :---: | :---: |
-| 1 | Kimi K3.1 Pro | 63.9% | 38.9&nbsp;to&nbsp;88.9 | 23&nbsp;of&nbsp;36 | $0.69 | 473&nbsp;s |
-| 2 | Claude Opus 5.6 | 61.1% | 36.1&nbsp;to&nbsp;86.1 | 22&nbsp;of&nbsp;36 | $1.24 | 393&nbsp;s |
-| 2 | GPT-6.3 Astra | 61.1% | 36.1&nbsp;to&nbsp;86.1 | 22&nbsp;of&nbsp;36 | $1.70 | 342&nbsp;s |
-| 4 | MiniMax M4 | 55.6% | 27.8&nbsp;to&nbsp;83.3 | 20&nbsp;of&nbsp;36 | $0.26 | 412&nbsp;s |
-| 4 | GLM 5.4 | 55.6% | 27.8&nbsp;to&nbsp;83.3 | 20&nbsp;of&nbsp;36 | $0.89 | 388&nbsp;s |
-| 6 | DeepSeek V4.1 Flash (1214) | 50% | 25&nbsp;to&nbsp;75 | 18&nbsp;of&nbsp;36 | $0.033 | 340&nbsp;s |
+| 1 | Kimi&nbsp;K3.1&nbsp;Pro | 63.9% | 38.9&nbsp;to&nbsp;88.9 | 23&nbsp;of&nbsp;36 | $0.69 | 473&nbsp;s |
+| 2 | Claude&nbsp;Opus&nbsp;5.6 | 61.1% | 36.1&nbsp;to&nbsp;86.1 | 22&nbsp;of&nbsp;36 | $1.24 | 393&nbsp;s |
+| 2 | GPT-6.3&nbsp;Astra | 61.1% | 36.1&nbsp;to&nbsp;86.1 | 22&nbsp;of&nbsp;36 | $1.70 | 342&nbsp;s |
+| 4 | MiniMax&nbsp;M4 | 55.6% | 27.8&nbsp;to&nbsp;83.3 | 20&nbsp;of&nbsp;36 | $0.26 | 412&nbsp;s |
+| 4 | GLM&nbsp;5.4 | 55.6% | 27.8&nbsp;to&nbsp;83.3 | 20&nbsp;of&nbsp;36 | $0.89 | 388&nbsp;s |
+| 6 | DeepSeek&nbsp;V4.1&nbsp;Flash&nbsp;(1214) | 50% | 25&nbsp;to&nbsp;75 | 18&nbsp;of&nbsp;36 | $0.033 | 340&nbsp;s |
 
 6 models, 12 sites, 3 runs per site, 30 December 2026. The plot of score against cost and time, and the grid of which model passed which site, are on the [results page](https://travel.assistantanalysis.com/#models).
 

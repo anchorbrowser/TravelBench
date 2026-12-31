@@ -859,7 +859,8 @@ export function readmeResults(): string {
     const passes = runs.reduce((sum, cell) => sum + cell.passes, 0);
     const total = runs.length;
     const strong = id === 'best' ? (text: string | number) => `**${text}**` : (text: string | number) => String(text);
-    return `| ${strong(label)} | ${strong(`${gotIn(counts).length}&nbsp;of&nbsp;${total}`)} | ${strong(counts.finished.length)} | ${counts.agent.length} | ${counts.signin.length} | ${counts.blocked.length} | ${passes}&nbsp;of&nbsp;${graded} |`;
+    // A name stays on one line, so a table too wide for its place wraps the names of its columns and nothing else.
+    return `| ${strong(label.replaceAll(' ', '&nbsp;'))} | ${strong(`${gotIn(counts).length}&nbsp;of&nbsp;${total}`)} | ${strong(counts.finished.length)} | ${counts.agent.length} | ${counts.signin.length} | ${counts.blocked.length} | ${passes}&nbsp;of&nbsp;${graded} |`;
   };
   const bySetup: Record<string, string[]> = {};
   for (const site of best.finished) {
