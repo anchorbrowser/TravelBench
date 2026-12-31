@@ -865,8 +865,8 @@ export function modelsSection(file: unknown, helpers: Helpers): string {
 
 /** A cell of a Markdown table. A bar in a name would end the cell. */
 const mdCell = (text: string) => text.replace(/\|/g, '\\|');
-/** A number with its unit, or a column's name: kept on one line, so a narrow table wraps the model names only. */
-const whole = (text: string) => text.replace(/ /g, '&nbsp;');
+/** A number with its unit stays on one line. A table too wide for its place then wraps names, not numbers. */
+const unbroken = (text: string) => text.replace(/ /g, '&nbsp;');
 
 /**
  * The board as the README shows it, in the words of the page: the heading, what was held still, the table, and
@@ -894,7 +894,7 @@ export function readmeModels(
     'Runs passed',
     'Cost/site',
     'Time/site',
-  ].map(whole);
+  ];
   const lines = rows.map((row) => {
     const cost = AXES.cost.of(row);
     const seconds = AXES.time.of(row);
@@ -903,10 +903,10 @@ export function readmeModels(
       String(row.rank ?? ''),
       `${mdCell(row.label)}${gap}`,
       `${round1(row.score)}%`,
-      ...(intervals ? [row.ci95 ? whole(`${round1(row.ci95[0])} to ${round1(row.ci95[1])}`) : ''] : []),
-      whole(`${row.passed} of ${row.graded}`),
+      ...(intervals ? [row.ci95 ? unbroken(`${round1(row.ci95[0])} to ${round1(row.ci95[1])}`) : ''] : []),
+      unbroken(`${row.passed} of ${row.graded}`),
       cost > 0 ? money(cost) : 'n/a',
-      seconds > 0 ? whole(`${Math.round(seconds)} s`) : 'n/a',
+      seconds > 0 ? unbroken(`${Math.round(seconds)} s`) : 'n/a',
     ];
   });
   const table = [head, head.map((_, column) => (column === 1 ? ':---' : ':---:')), ...lines]

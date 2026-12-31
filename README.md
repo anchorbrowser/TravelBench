@@ -39,7 +39,7 @@ The same results as a page, with session recordings and the model board: [travel
 <!-- results:begin -->
 **Anchor got in at 11 of 12 sites: no bot wall or error page stopped most runs.** Once in, the agent finished at 7: it reached the payment page, or on Google Flights, which sells through others, the booking options. 2 stopped on an agent stall and 2 on a site rule (a sign-in or a government ID). 1 turned the agent away in most runs, even on the best setup.
 
-| Browser | Got&nbsp;in | Finished | Agent&nbsp;stalled | Site&nbsp;rule | Turned&nbsp;away | Runs&nbsp;passed |
+| Browser | Got&nbsp;in | Finished | Agent stalled | Site rule | Turned away | Runs passed |
 |:---|:---:|:---:|:---:|:---:|:---:|:---:|
 | **Anchor, best setup per site** | **11&nbsp;of&nbsp;12** | **7** | 2 | 2 | 1 | 23&nbsp;of&nbsp;36 |
 | Anchor on Mac hardware | 11&nbsp;of&nbsp;12 | 7 | 2 | 2 | 1 | 21&nbsp;of&nbsp;36 |
@@ -67,7 +67,7 @@ The same results as a page, with session recordings and the model board: [travel
 
 Here the browser stays the same and the model changes. Every model drove the same agent, with the same prompt, tools and limits, through the same Anchor session on Mac hardware. The scores sit within 13.9 points of each other, and their 95% intervals overlap. The cost per site differs 52-fold.
 
-| Rank | Model | Score | 95%&nbsp;interval | Runs&nbsp;passed | Cost/site | Time/site |
+| Rank | Model | Score | 95% interval | Runs passed | Cost/site | Time/site |
 | :---: | :--- | :---: | :---: | :---: | :---: | :---: |
 | 1 | Kimi K3.1 Pro | 63.9% | 38.9&nbsp;to&nbsp;88.9 | 23&nbsp;of&nbsp;36 | $0.69 | 473&nbsp;s |
 | 2 | Claude Opus 5.6 | 61.1% | 36.1&nbsp;to&nbsp;86.1 | 22&nbsp;of&nbsp;36 | $1.24 | 393&nbsp;s |

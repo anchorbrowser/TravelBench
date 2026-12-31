@@ -876,8 +876,7 @@ export function readmeResults(): string {
   return [
     `**Anchor got in at ${inBest.length} of ${sites.length} sites: no bot wall or error page stopped most runs${hasLocal ? `; Chromium without Anchor at ${inLocal.length}` : ''}.** Once in, the agent finished at ${best.finished.length}: it reached the payment page, or on Google Flights, which sells through others, the booking options. ${best.agent.length} stopped on an agent stall and ${best.signin.length} on a site rule (a sign-in or a government ID). ${best.blocked.length} turned the agent away in most runs, even on the best setup.`,
     '',
-    // The names of the columns stay on one line each, so a narrow table wraps the names of the setups only.
-    '| Browser | Got&nbsp;in | Finished | Agent&nbsp;stalled | Site&nbsp;rule | Turned&nbsp;away | Runs&nbsp;passed |',
+    '| Browser | Got&nbsp;in | Finished | Agent stalled | Site rule | Turned away | Runs passed |',
     '|:---|:---:|:---:|:---:|:---:|:---:|:---:|',
     ...setups.map(row),
     '',
