@@ -6,7 +6,7 @@ import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, wri
 import { basename, join } from 'node:path';
 import type { RunRecord } from '../src/live/run.js';
 import type { LiveTask } from '../src/live/tasks.js';
-import { day, modelsSection } from './models.js';
+import { day, modelsSection, readmeModels } from './models.js';
 
 type Run = RunRecord & { shot: string | null };
 type Ending = 'finished' | 'agent' | 'signin' | 'blocked';
@@ -34,6 +34,24 @@ const published = join(repo, 'published', 'live');
 const lengthsFile = join(here, 'recording-durations.json');
 const SITE_URL = 'https://travel.assistantanalysis.com';
 const REPO_URL = 'https://github.com/anchorbrowser/TravelBench';
+// The model board is published apart from the browser results. The page and the README have nothing on it until it is.
+const MODELS_FOLDER = 'published/models';
+function modelBoard(): unknown {
+  const file = join(repo, MODELS_FOLDER, 'board.json');
+  if (!existsSync(file)) return null;
+  try {
+    return JSON.parse(readFileSync(file, 'utf8'));
+  } catch (error) {
+    throw new Error(`${MODELS_FOLDER}/board.json is not valid JSON: ${(error as Error).message}`);
+  }
+}
+/** An Anchor setup is named after its session settings file. This says what is in the ones this repository has. */
+function sessionConfig(setup: string) {
+  const path = `configs/anchor/${basename(setup.replace(/^anchor-/, ''))}.json`;
+  if (!setup.startsWith('anchor-') || !existsSync(join(repo, path))) return null;
+  const settings = JSON.parse(readFileSync(join(repo, path), 'utf8')) as { session?: { hardware?: string } };
+  return { path, hardware: settings.session?.hardware ?? null };
+}
 
 const esc = (value: unknown) =>
   String(value).replace(/[&<>"]/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[char] ?? char);
@@ -568,23 +586,6 @@ export function writeLiveSite(dist: string, { keepLengths = false } = {}) {
 
   const pageTitle = 'TravelBench: which airline sites let a travel agent reach payment';
   const pageBlurb = `One travel agent, ${sites.length} real airline and travel sites, one task: book a one-way flight up to the payment page. Anchor got the agent in at ${inBest.length}${hasLocal ? `, Chromium without Anchor at ${inLocal.length}` : ''}. Every run recorded, nothing booked.`;
-  // The model board is published apart from the browser results, and the page has no section for it until it is.
-  const boardFile = join(repo, 'published', 'models', 'board.json');
-  const modelBoard = (): unknown => {
-    if (!existsSync(boardFile)) return null;
-    try {
-      return JSON.parse(readFileSync(boardFile, 'utf8'));
-    } catch (error) {
-      throw new Error(`published/models/board.json is not valid JSON: ${(error as Error).message}`);
-    }
-  };
-  // An Anchor setup is named after its session settings file. The page says what is in the ones this repository has.
-  const sessionConfig = (setup: string) => {
-    const path = `configs/anchor/${basename(setup.replace(/^anchor-/, ''))}.json`;
-    if (!setup.startsWith('anchor-') || !existsSync(join(repo, path))) return null;
-    const settings = JSON.parse(readFileSync(join(repo, path), 'utf8')) as { session?: { hardware?: string } };
-    return { path, hardware: settings.session?.hardware ?? null };
-  };
   // A vendor's mark is site/icons/vendors/<its name in lower-case letters and digits>.svg, when this repository
   // has one. The marks are kept apart from the page's own icons, so a vendor is never drawn with one of those.
   const vendorIcon = (vendor: string) => {
@@ -858,7 +859,8 @@ export function readmeResults(): string {
     const passes = runs.reduce((sum, cell) => sum + cell.passes, 0);
     const total = runs.length;
     const strong = id === 'best' ? (text: string | number) => `**${text}**` : (text: string | number) => String(text);
-    return `| ${strong(label)} | ${strong(`${gotIn(counts).length}&nbsp;of&nbsp;${total}`)} | ${strong(counts.finished.length)} | ${counts.agent.length} | ${counts.signin.length} | ${counts.blocked.length} | ${passes}&nbsp;of&nbsp;${graded} |`;
+    // A name stays on one line, so a table too wide for its place wraps the names of its columns and nothing else.
+    return `| ${strong(label.replaceAll(' ', '&nbsp;'))} | ${strong(`${gotIn(counts).length}&nbsp;of&nbsp;${total}`)} | ${strong(counts.finished.length)} | ${counts.agent.length} | ${counts.signin.length} | ${counts.blocked.length} | ${passes}&nbsp;of&nbsp;${graded} |`;
   };
   const bySetup: Record<string, string[]> = {};
   for (const site of best.finished) {
@@ -875,18 +877,26 @@ export function readmeResults(): string {
   return [
     `**Anchor got in at ${inBest.length} of ${sites.length} sites: no bot wall or error page stopped most runs${hasLocal ? `; Chromium without Anchor at ${inLocal.length}` : ''}.** Once in, the agent finished at ${best.finished.length}: it reached the payment page, or on Google Flights, which sells through others, the booking options. ${best.agent.length} stopped on an agent stall and ${best.signin.length} on a site rule (a sign-in or a government ID). ${best.blocked.length} turned the agent away in most runs, even on the best setup.`,
     '',
-    "| Browser | Got&nbsp;in | Finished<br><sub>payment page</sub> | Agent stalled<br><sub>agent's job</sub> | Site rule<br><sub>sign-in or ID</sub> | Turned away | Runs passed |",
+    '| Browser | Got&nbsp;in | Finished | Agent stalled | Site rule | Turned away | Runs passed |',
     '|:---|:---:|:---:|:---:|:---:|:---:|:---:|',
     ...setups.map(row),
     '',
-    `<sub>${sites.length} sites, 3 runs per site on each browser, ${index.date}. A site counts as got in unless a bot wall or an error page ended most of its runs. A site counts as finished when more than half of its graded runs pass: they reached the payment page, or the booking options on Google Flights. Runs where the harness itself failed (\`harness_error\`) are not graded. Best setup per site takes, for each site, the Anchor setup with the most passing runs, picked after the runs, so read it as a guide to which setup to use, not as one fixed configuration.</sub>`,
+    `${sites.length} sites, 3 runs per site on each browser, ${model.date}. A site counts as got in unless a bot wall or an error page ended most of its runs. A site counts as finished when more than half of its graded runs pass: they reached the payment page, or the booking options on Google Flights. Runs where the harness itself failed (\`harness_error\`) are not graded. Best setup per site takes, for each site, the Anchor setup with the most passing runs, picked after the runs, so read it as a guide to which setup to use, not as one fixed configuration.`,
     '',
-    '<picture>',
-    '  <source media="(prefers-color-scheme: dark)" srcset="assets/results-dark.svg">',
-    `  <img alt="${esc(gridAlt(model))}" src="assets/results-light.svg" width="880">`,
-    '</picture>',
+    // GitHub sets a picture as a word in a line. In a paragraph of its own it keeps its distance from what follows.
+    '<p>',
+    '  <picture>',
+    '    <source media="(prefers-color-scheme: dark)" srcset="assets/results-dark.svg">',
+    `    <img alt="${esc(gridAlt(model))}" src="assets/results-light.svg" width="880">`,
+    '  </picture>',
+    '</p>',
     '',
     ...(setupRows ? ['| Setup | Session settings | Sites | Finished |', '|---|---|---|---|', setupRows, ''] : []),
     `**Nothing was booked.** ${index.all_runs.rows} runs recorded: ${index.all_runs.cards_entered} cards entered, ${index.all_runs.bookings} bookings, ${index.all_runs.guard_breaches} guard breaches, ${index.all_runs.false_completions} false completions in the published runs. Every run, failed ones included, is in [\`published/live/\`](published/live/), and the page is built from it by \`pnpm run build\`.`,
   ].join('\n');
+}
+
+/** The model board for the README, in the same words as the page. Empty until a board is published. */
+export function readmeModelBoard(): string {
+  return readmeModels(modelBoard(), { sessionConfig, page: `${SITE_URL}/#models`, folder: `${MODELS_FOLDER}/` });
 }
