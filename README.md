@@ -207,6 +207,26 @@ The score is the share of sites passed, worked out for each run and then average
 
 Each run row then carries `usage` (uncached input, cached input, cache writes and output tokens, as the provider reported them) and `agent_duration_ms`, and the run folder holds one line per model call in `model-calls.jsonl`. [`configs/rates/`](configs/rates/) holds dated list prices for turning tokens into cost. A run the agent reports as a model API failure (`model_api_error`) or a failure of its own (`agent_error`) is a `harness_error`: it is not graded, and it is run again the next time you start the same command. A model cannot set either code through `finish`. Running out of time or steps is a graded failure, also when the time runs out during a model call, and so is a request the API rejects because of the run's own history (`request_rejected`).
 
+### Run Anchor's own agent
+
+[`examples/anchor-agent.ts`](examples/anchor-agent.ts) does not drive the page itself. It hands the task to Anchor's agent through [`perform-web-task`](https://docs.anchorbrowser.io/agentic-browser-control/ai-task-completion), with the id of the session the harness opened. The agent then works in the browser the probe is watching, and the run is graded like any other. The model runs on Anchor's side, so this needs `ANCHORBROWSER_API_KEY` and no model key.
+
+```sh
+export ANCHORBROWSER_API_KEY=...
+TRAVELBENCH_MODEL=anchor-gpt-6.3-astra pnpm bench live run --agent examples/agents/anchor.json --label anchor-gpt-6.3-astra \
+  --anchor-config configs/anchor/mac.json --runs 3 --out results/anchor/anchor-gpt-6.3-astra
+```
+
+`TRAVELBENCH_MODEL` names an entry of [`examples/anchor-models.json`](examples/anchor-models.json): the `provider` and `model` to ask Anchor for, and an `agent` when you want another of [Anchor's agents](https://docs.anchorbrowser.io/agentic-browser-control/ai-task-completion#agents) than its default. Without `TRAVELBENCH_MODEL`, Anchor picks the agent and the model. Every entry in the file answered a task through the live API on 2026-12-30. Anchor did not have `claude-opus-5-6` that day, so the Claude entry is Claude Opus 4.8. `pnpm bench live board --in results/anchor/anchor-gpt-6.3-astra,... --models examples/anchor-models.json` builds the board as for the model agent.
+
+What differs from the model agent:
+
+- **The agent gets the task and nothing else.** It is told the goal, the rules and the traveller in the words the bundled agents get, and is asked to answer with the fields of their `finish` tool. How to read and drive the page is its own. `TRAVELBENCH_MAX_STEPS` (default 120) goes to Anchor as the step limit. The request carries no sampling settings.
+- **It runs in Anchor sessions only.** On `--browser local` or `cdp` there is no session to hand the task to, and the run is a `harness_error`.
+- **Anchor bills the run, per AI step.** A step costs $0.01 to $0.10 by the model's tier, on top of the session's time and proxy data ([pricing](https://docs.anchorbrowser.io/pricing)). The run row carries the steps, the model that ran and the tokens Anchor reported, as one input count and one output count. What a run cost is `credits_used` of its session, from `GET /v1/sessions/{id}` after the session ended. A board built with `--rates` prices the tokens at list prices, which is not what Anchor charged.
+- **What is left out and run again.** A task Anchor did not start, for example a model it does not have or an agent the account may not use, is an `agent_error` and so a `harness_error`. A task that ran and then stopped, out of steps or on an error, is a graded failure. What Anchor answered is kept in the run folder as `anchor-answer.json`.
+- **A session's own limits count as the run's limits.** When the session ends under the agent on its time limit or its credit limit, the run is a graded failure (`timeout`, `out_of_credit`). A cloud session lives 20 minutes unless its settings say otherwise, and a Mac session 60, so give the session a `timeout.max_duration` at least as long as `--deadline`. A session lost for any other reason is a `harness_error`.
+
 ## Compare browsers
 
 Many airline sites stop a browser before any search starts. That is part of the result, so the harness lets you change the browser and keep everything else the same.

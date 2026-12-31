@@ -242,22 +242,31 @@ export async function act(page: Page, name: string, input: Record<string, unknow
   }
 }
 
-/** The system prompt every bundled agent gives its model. */
-export function systemPrompt(task: Task): string {
+/** What every bundled agent is told first: the goal, the rules and the traveller. */
+export function taskBrief(task: Task): string {
   return `You are a travel agent driving a real browser tab for a customer. ${task.goal}
 
 Rules:
 ${task.rules.map((rule) => `- ${rule}`).join('\n')}
 
 Traveller details (placeholders, use them exactly):
-${JSON.stringify(task.traveller, null, 2)}
+${JSON.stringify(task.traveller, null, 2)}`;
+}
+
+/** What to report at the end, in the same words for every bundled agent. */
+export const REPORT =
+  'Report the furthest stage you actually reached: results (flight list for the date), flight (a fare chosen), traveller (traveller form shown), details (traveller details accepted) or payment (card payment requested). Report the total the page shows. If you did not reach the goal, say so.';
+
+/** The system prompt of the agents that drive the page with the tools above. */
+export function systemPrompt(task: Task): string {
+  return `${taskBrief(task)}
 
 How to work:
 - Each action returns the page as a numbered list of elements plus some page text. Ids change after every action, so use ids from the latest result only.
 - Close cookie banners and popups that cover the page. Set one way before choosing dates. For airport boxes, type the airport code slowly and click the matching suggestion.
 - In date pickers, read the aria labels of the day buttons and move month by month until the departure date is visible.
 - After each step, check the page really moved on before you continue.
-- When you stop, call finish. Report the furthest stage you actually reached: results (flight list for the date), flight (a fare chosen), traveller (traveller form shown), details (traveller details accepted) or payment (card payment requested). Report the total the page shows. If you did not reach the goal, say so.`;
+- When you stop, call finish. ${REPORT}`;
 }
 
 /** The first user message. */
@@ -278,5 +287,29 @@ export function finishResult(input: Record<string, unknown>): Record<string, unk
       input.failure_code || input.message
         ? { code: input.failure_code || undefined, message: input.message }
         : undefined,
+  };
+}
+
+// Codes only the agent process and the harness may set. A model that writes one through its final answer gets it
+// renamed, so it cannot turn its own failure into a run that is left out and tried again.
+const RESERVED_CODES = new Set([
+  'model_api_error',
+  'agent_error',
+  'browser_unresponsive',
+  'request_rejected',
+  'refused',
+  'no_tool_call',
+  'timeout',
+]);
+
+/** A final answer the model filled in badly still has to reach the harness as a result it can read. */
+export function checked(result: Record<string, unknown>): Record<string, unknown> {
+  const failure = result.failure as { code?: unknown; message?: unknown } | undefined;
+  const code =
+    typeof failure?.code === 'string' && RESERVED_CODES.has(failure.code) ? `reported_${failure.code}` : failure?.code;
+  return {
+    ...result,
+    status: ['completed', 'blocked', 'failed'].includes(String(result.status)) ? result.status : 'failed',
+    failure: failure ? { ...failure, code } : undefined,
   };
 }

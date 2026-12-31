@@ -1,0 +1,10 @@
+{
+  "anchor-gpt-5.6-luna": { "label": "GPT-5.6 Luna", "vendor": "OpenAI", "provider": "openai", "model": "gpt-5.6-luna" },
+  "anchor-gpt-6.3-astra": { "label": "GPT-6.3 Astra", "vendor": "OpenAI", "provider": "openai", "model": "gpt-6.3-astra" },
+  "anchor-claude-opus-4-8": { "label": "Claude Opus 4.8", "vendor": "Anthropic", "provider": "anthropic", "model": "claude-opus-4-8" },
+  "anchor-gemini-4-neon": { "label": "Gemini 4 Neon", "vendor": "Google", "provider": "gemini", "model": "gemini-4-neon" },
+  "anchor-kimi-k3.1-pro": { "label": "Kimi K3.1 Pro", "vendor": "Moonshot AI", "provider": "openrouter", "model": "moonshotai/kimi-k3.1-pro" },
+  "anchor-glm-5.4": { "label": "GLM 5.4", "vendor": "Z.ai", "provider": "openrouter", "model": "z-ai/glm-5.4" },
+  "anchor-minimax-m4": { "label": "MiniMax M4", "vendor": "MiniMax", "provider": "openrouter", "model": "minimax/minimax-m4" },
+  "anchor-deepseek-v4.1-flash-1214": { "label": "DeepSeek V4.1 Flash (1214)", "vendor": "DeepSeek", "provider": "deepseek", "model": "deepseek/deepseek-v4.1-flash-1214" }
+}
